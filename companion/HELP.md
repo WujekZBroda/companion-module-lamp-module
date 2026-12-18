@@ -23,3 +23,9 @@ Any of the numeric fields can use variables and expressions, by switching the fi
 ### Feedbacks
 
 - Channel Value: The value currently being sent for a channel. This can be stored into a local variable, to show the value on a button
+
+### Network notes
+
+- Art-Net always sends channels from 1 upwards. **Channels to send** = _Full universe (512)_ (default) sends all channels; _Up to highest lamp channel_ stops after the last channel used by a lamp.
+- Do not let two sources send to the same universe unless your node merges sources (HTP or LTP, usually up to two sources, told apart by IP). Without merging the lamps will flicker. With HTP, this module can not dim below what the other source sends; with LTP, the periodic full frame can override the other source, which _Up to highest lamp channel_ helps with. Prefer a dedicated universe for this module.
+- Network errors (for example an unreachable network or invalid address) are written to the log once, set the connection status to _Connection Failure_, and are cleared in the log when sending works again.

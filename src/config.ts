@@ -1,11 +1,13 @@
 import { Regex, type SomeCompanionConfigField } from '@companion-module/base'
 import { MAX_UNIVERSE, TIMER_SLOW_DEFAULT, TIMER_FAST_DEFAULT } from './constants.js'
+import { SEND_CHANNELS_DEFAULT, type SendChannelsMode } from './lamps/frame.js'
 
 export type ModuleConfig = {
 	host: string
 	universe: number
 	timer_slow: number
 	timer_fast: number
+	send_channels?: SendChannelsMode
 }
 
 export function GetConfigFields(): SomeCompanionConfigField[] {
@@ -35,6 +37,19 @@ export function GetConfigFields(): SomeCompanionConfigField[] {
 			min: 0,
 			max: MAX_UNIVERSE,
 			step: 1,
+		},
+		{
+			type: 'dropdown',
+			id: 'send_channels',
+			label: 'Channels to send',
+			width: 6,
+			default: SEND_CHANNELS_DEFAULT,
+			choices: [
+				{ id: 'full', label: 'Full universe (512)' },
+				{ id: 'lamps', label: 'Up to highest lamp channel' },
+			],
+			tooltip:
+				'Art-Net always sends from channel 1. "Up to highest lamp channel" stops after the last channel used by a lamp, which helps when another source controls the upper channels of the same universe (LTP merging).',
 		},
 		{
 			type: 'number',

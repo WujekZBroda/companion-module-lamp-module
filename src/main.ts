@@ -6,6 +6,7 @@ import { MAX_CHANNEL, TIMER_SLOW_DEFAULT, TIMER_FAST_DEFAULT } from './constants
 import { GetActionDefinitions, type ActionsSchema } from './actions.js'
 import { GetConfigFields, type ModuleConfig } from './config.js'
 import { GetFeedbackDefinitions, type FeedbacksSchema } from './feedbacks.js'
+import { getFrameLength } from './lamps/frame.js'
 
 export type ModuleSchema = {
 	config: ModuleConfig
@@ -24,6 +25,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	transitions!: Transitions // Setup in init()
 
 	#client: ArtNetClient | undefined
+	#frameLength = MAX_CHANNEL
 	#slowSendTimer: NodeJS.Timeout | undefined
 
 	constructor(internal: unknown) {
@@ -53,6 +55,15 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 		if (this.#client !== undefined) {
 			this.#client.close()
 			this.#client = undefined
+		}
+
+		this.#frameLength = getFrameLength(this.config.send_channels, this.config)
+		if (this.config.send_channels === 'lamps') {
+			if (this.#frameLength < MAX_CHANNEL) {
+				this.log('info', `Sending channels 1-${this.#frameLength} (up to highest lamp channel)`)
+			} else {
+				this.log('warn', 'No lamp channels configured, sending the full universe')
+			}
 		}
 
 		if (this.config.host) {
@@ -108,7 +119,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 
 	doSend(): void {
 		if (this.#client) {
-			this.#client.send(this.data)
+			this.#client.send(this.#frameLength < MAX_CHANNEL ? this.data.slice(0, this.#frameLength) : this.data)
 		}
 	}
 
