@@ -51,6 +51,20 @@ Buttons and settings made with 0.0.x are converted automatically when the connec
 ### Feedbacks
 
 - Channel Value: The value currently being sent for a channel. This can be stored into a local variable, to show the value on a button
+- **Channel state**: active while a channel is sent with the given DMX value.
+- **Lamp: Channel state**: active while a lamp channel is at the given value, in DMX or in the channel unit. In channel unit the value is compared as sent, so "4000 K" matches every value that gives the same DMX value.
+- **Lamp: Channel value**: the current value of a lamp channel, in DMX or in the channel unit. Store it in a local variable to show it on a button.
+
+### Variables
+
+For each lamp channel (lamp and channel numbers start at 0, so `lamp_0_channel_1` is the second channel of the first lamp):
+
+- `lamp_N_channel_C`: DMX value (0-255).
+- `lamp_N_channel_C_value`: value in the channel unit, eg `4000` or `50`.
+- `lamp_N_channel_C_display`: value with the unit, eg `4000 K` or `50%`, ready for button text.
+- `dmx_A`: DMX value of address A, for every address used by a lamp.
+
+Use them on buttons as `$(connection:lamp_0_channel_1_display)`, with the label of your connection. Values follow fades as they run. A channel with an invalid address shows `0` in DMX and no value in its unit.
 
 ### Lamps
 

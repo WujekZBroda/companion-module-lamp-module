@@ -22,7 +22,10 @@ vi.mock('@companion-module/base', async (importOriginal) => {
 		InstanceBase: class {
 			setActionDefinitions(): void {}
 			setFeedbackDefinitions(): void {}
+			setVariableDefinitions(): void {}
+			setVariableValues(): void {}
 			checkFeedbacks(): void {}
+			checkAllFeedbacks(): void {}
 			updateStatus(): void {}
 			log(): void {}
 		},

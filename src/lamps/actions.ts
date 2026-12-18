@@ -11,9 +11,9 @@ import { getLampChannels, parseLamps, type Lamp, type LampChannel } from './mode
 import { getPresetChoices, getSnapshotChanges, parseLampPresets, presetsConfigKey, snapshotLamp } from './presets.js'
 
 /** `dmx`: the value is DMX 0-255. `channel`: the value is in the unit of the channel, eg % or K */
-type ValueUnit = 'dmx' | 'channel'
+export type ValueUnit = 'dmx' | 'channel'
 
-type LampChannelOptions = { lamp: string } & { [key: `lamp_${number}_channel`]: string }
+export type LampChannelOptions = { lamp: string } & { [key: `lamp_${number}_channel`]: string }
 
 export type LampActionsSchema = {
 	lamp_set: { options: LampChannelOptions & { unit: ValueUnit; value: number; duration: number } }
@@ -38,7 +38,7 @@ const durationField: CompanionInputFieldNumber<'duration'> = {
 	clampValues: true,
 }
 
-function lampField(lamps: readonly Lamp[]): CompanionInputFieldDropdown<'lamp'> {
+export function lampField(lamps: readonly Lamp[]): CompanionInputFieldDropdown<'lamp'> {
 	return {
 		type: 'dropdown',
 		id: 'lamp',
@@ -51,7 +51,7 @@ function lampField(lamps: readonly Lamp[]): CompanionInputFieldDropdown<'lamp'> 
 }
 
 /** One channel dropdown per lamp (option id `lamp_N_channel`), shown only while that lamp is selected */
-function lampChannelFields(lamps: readonly Lamp[]): CompanionInputFieldDropdown<`lamp_${number}_channel`>[] {
+export function lampChannelFields(lamps: readonly Lamp[]): CompanionInputFieldDropdown<`lamp_${number}_channel`>[] {
 	return lamps.map((lamp) => ({
 		type: 'dropdown',
 		id: `lamp_${lamp.index}_channel`,
@@ -62,7 +62,7 @@ function lampChannelFields(lamps: readonly Lamp[]): CompanionInputFieldDropdown<
 	}))
 }
 
-const unitField: CompanionInputFieldDropdown<'unit'> = {
+export const unitField: CompanionInputFieldDropdown<'unit'> = {
 	type: 'dropdown',
 	id: 'unit',
 	label: 'Value in',
@@ -88,7 +88,7 @@ function parseLampIndex(lampId: unknown): number | null {
 }
 
 /** The channel selected in the options of a lamp channel action, or an error message */
-function resolveLampChannel(
+export function resolveLampChannel(
 	self: ModuleInstance,
 	options: { lamp?: unknown; [key: string]: unknown },
 ): LampChannel | string {
