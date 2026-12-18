@@ -9,16 +9,20 @@ The Receiver IP can be either:
 - The IP address of a single node (unicast). This is the recommended mode.
 - A broadcast address, such as `2.255.255.255`, `10.255.255.255`, your subnet broadcast address (eg `192.168.1.255`) or `255.255.255.255`. Every node on the network then receives the data. Use this only on small or dedicated lighting networks.
 
-### Actions
+### Lamps
 
-- Set Value: Set a channel in the universe to the specified value
-- Set Complex Value: Set multiple channels in the universe to their specified values, written as `channel,value;channel,value;`. A range of channels can be set to the same value, eg `1-20,127;`
-- Set Consecutive Values: Set a run of channels starting from a start channel, written as `value,value,value`. Useful for fixtures which use multiple channels, as only the start channel needs changing
-- Offset Value: Offset a value by a set amount
+A lamp is a fixture made of several DMX channels, for example dimmer and colour temperature. Lamps are set up in the connection settings:
 
-Each action can fade to the new value, by setting a fade time.
+- **Number of lamps**: up to 32. Fields of lamps above this number are hidden, their settings are kept.
+- **Preset slots per lamp**: how many presets each lamp can store (1-8).
+- For each lamp: **Name** and **Number of channels** (up to 8).
+- For each channel: **Name**, **DMX address** (1-512), **Default value** (0-255) and **Unit**.
 
-Any of the numeric fields can use variables and expressions, by switching the field to expression mode. Existing 'by Custom Variable' actions have been converted to the equivalent action using expressions.
+The unit lets buttons work in the units of the fixture instead of DMX values: _Percent (0-100%)_, colour temperature (_2700-6500 K_, _2700-8000 K_, _2800-10000 K_), _Angle 15-60°_, or _Custom range_, where you enter the value at DMX 0, the value at DMX 255 and the unit name. Values in between are spread evenly over 0-255. The default unit is DMX, so existing buttons behave as before.
+
+When the connection starts, every lamp channel is set to its default value straight away, so the lamps do not blink off at start-up. Saving the settings later keeps the current values; new defaults are used at the next start.
+
+New channels get their own block of 8 addresses per lamp (lamp 1: 1-8, lamp 2: 9-16 and so on); change them to match your fixtures. Two channels on the same address, or an address outside 1-512, are reported as warnings in the connection log every time the settings are saved. A channel with an invalid address is ignored.
 
 ### Lamp actions
 
@@ -44,10 +48,6 @@ A preset stores the current values of all channels of a lamp in a numbered slot.
 
 Recalling an empty slot changes nothing and logs a warning. Presets are stored per channel in the connection settings, so they are kept when the module restarts, are part of a configuration export, and stay valid when you change a channel's DMX address. Presets saved with 0.0.x keep working.
 
-### Upgrading from lamp-module 0.0.x
-
-Buttons and settings made with 0.0.x are converted automatically when the connection starts with this version: action names are updated and values written as text, including variables such as `-$(local:dmx_value)`, keep working. Export your configuration before upgrading, as a backup.
-
 ### Feedbacks
 
 - Channel Value: The value currently being sent for a channel. This can be stored into a local variable, to show the value on a button
@@ -66,21 +66,21 @@ For each lamp channel (lamp and channel numbers start at 0, so `lamp_0_channel_1
 
 Use them on buttons as `$(connection:lamp_0_channel_1_display)`, with the label of your connection. Values follow fades as they run. A channel with an invalid address shows `0` in DMX and no value in its unit.
 
-### Lamps
+### Channel actions
 
-A lamp is a fixture made of several DMX channels, for example dimmer and colour temperature. Lamps are set up in the connection settings:
+- Set Value: Set a channel in the universe to the specified value
+- Set Complex Value: Set multiple channels in the universe to their specified values, written as `channel,value;channel,value;`. A range of channels can be set to the same value, eg `1-20,127;`
+- Set Consecutive Values: Set a run of channels starting from a start channel, written as `value,value,value`. Useful for fixtures which use multiple channels, as only the start channel needs changing
+- Offset Value: Offset a value by a set amount
 
-- **Number of lamps**: up to 32. Fields of lamps above this number are hidden, their settings are kept.
-- **Preset slots per lamp**: how many presets each lamp can store (1-8).
-- For each lamp: **Name** and **Number of channels** (up to 8).
-- For each channel: **Name**, **DMX address** (1-512), **Default value** (0-255) and **Unit**.
+Each action can fade to the new value, by setting a fade time.
 
-The unit lets buttons work in the units of the fixture instead of DMX values: _Percent (0-100%)_, colour temperature (_2700-6500 K_, _2700-8000 K_, _2800-10000 K_), _Angle 15-60°_, or _Custom range_, where you enter the value at DMX 0, the value at DMX 255 and the unit name. Values in between are spread evenly over 0-255. The default unit is DMX, so existing buttons behave as before.
-
-When the connection starts, every lamp channel is set to its default value straight away, so the lamps do not blink off at start-up. Saving the settings later keeps the current values; new defaults are used at the next start.
-
-New channels get their own block of 8 addresses per lamp (lamp 1: 1-8, lamp 2: 9-16 and so on); change them to match your fixtures. Two channels on the same address, or an address outside 1-512, are reported as warnings in the connection log every time the settings are saved. A channel with an invalid address is ignored.
+Any of the numeric fields can use variables and expressions, by switching the field to expression mode. Existing 'by Custom Variable' actions have been converted to the equivalent action using expressions.
 
 ### Channels to send
 
 Art-Net always sends channels from 1 upwards. _Full universe (512)_ (default) sends every channel. _Up to highest lamp channel_ stops after the last channel used by a lamp, which helps when another source controls the upper channels of the same universe. Two sources on one universe only work with a node that merges them (HTP or LTP); otherwise the lamps flicker.
+
+### Upgrading from lamp-module 0.0.x
+
+Buttons and settings made with 0.0.x are converted automatically when the connection starts with this version: action names are updated and values written as text, including variables such as `-$(local:dmx_value)`, keep working. Export your configuration before upgrading, as a backup.

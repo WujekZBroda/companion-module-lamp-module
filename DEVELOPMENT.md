@@ -22,6 +22,10 @@ For developers and reviewers. User documentation is in [companion/HELP.md](compa
 | `src/lamps/upgrades.ts`  | Lamp upgrade scripts                                                                                                |
 | `src/lamps/constants.ts` | Lamp limits                                                                                                         |
 
+## Manual test in Companion
+
+Build with `yarn package` and import `lamp-module-0.1.0.tgz` in Companion 5.0+ (Modules → Import module package), or point the Companion developer modules folder at the repository after `yarn build`. A GitHub release attaches the package automatically (`.github/workflows/release.yaml`). Check: first frame holds the lamp defaults (no blink at start), unit actions and offsets, presets survive a restart, variables follow fades, and a 0.0.x config export upgrades without errors in the log.
+
 ## Rules
 
 - Config keys (`lamp_number`, `preset_slots`, `lamp_N_name`, `lamp_N_channel_count`, `lamp_N_channel_C_{name,dmx,default,unit,min,max,suffix}`, `lamp_N_presets`) are stored in existing connections: do not rename them.
@@ -30,7 +34,7 @@ For developers and reviewers. User documentation is in [companion/HELP.md](compa
 
 ## Changes compared to generic-artnet v3.0.0
 
-### 0.1.0 (in development)
+### 0.1.0
 
 - Module identity: id and name `lamp-module`, own maintainer and repository, version 0.1.0.
 - Upgrade script of lamp-module 0.0.x ported to API 2.x at index 0.
