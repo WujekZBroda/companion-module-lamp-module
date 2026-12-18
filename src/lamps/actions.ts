@@ -9,11 +9,14 @@ import { toDmxValue } from '../artnet.js'
 import { applyLampDefaults } from './defaults.js'
 import { getLampChannels, parseLamps, type Lamp, type LampChannel } from './model.js'
 
+/** `dmx`: the value is DMX 0-255. `channel`: the value is in the unit of the channel, eg % or K */
+type ValueUnit = 'dmx' | 'channel'
+
 type LampChannelOptions = { lamp: string } & { [key: `lamp_${number}_channel`]: string }
 
 export type LampActionsSchema = {
-	lamp_set: { options: LampChannelOptions & { value: number; duration: number } }
-	lamp_offset: { options: LampChannelOptions & { value: number; duration: number } }
+	lamp_set: { options: LampChannelOptions & { unit: ValueUnit; value: number; duration: number } }
+	lamp_offset: { options: LampChannelOptions & { unit: ValueUnit; value: number; duration: number } }
 	lamp_off: { options: { lamp: string; duration: number } }
 	lamp_all_off: { options: { duration: number } }
 	lamp_defaults_apply: { options: Record<string, never> }
@@ -53,6 +56,21 @@ function lampChannelFields(lamps: readonly Lamp[]): CompanionInputFieldDropdown<
 		isVisibleExpression: `$(options:lamp) == '${lamp.id}'`,
 	}))
 }
+
+const unitField: CompanionInputFieldDropdown<'unit'> = {
+	type: 'dropdown',
+	id: 'unit',
+	label: 'Value in',
+	default: 'dmx',
+	choices: [
+		{ id: 'dmx', label: 'DMX (0-255)' },
+		{ id: 'channel', label: 'Channel unit (set in the connection settings)' },
+	],
+	disableAutoExpression: true,
+}
+
+/** Wide enough for any channel unit; the value is clamped to the range of the unit when the action runs */
+const UNIT_VALUE_LIMIT = 1000000
 
 function toNumber(value: unknown): number {
 	const num = Number(value)
@@ -98,13 +116,15 @@ export function GetLampActionDefinitions(self: ModuleInstance): CompanionActionD
 			options: [
 				lampField(lamps),
 				...lampChannelFields(lamps),
+				unitField,
 				{
 					type: 'number',
 					id: 'value',
-					label: `Value (Range 0-${MAX_VALUE})`,
+					label: 'Value',
+					description: `DMX 0-${MAX_VALUE}, or a value in the channel unit (eg 4000 for 4000 K)`,
 					default: 0,
-					min: 0,
-					max: MAX_VALUE,
+					min: -UNIT_VALUE_LIMIT,
+					max: UNIT_VALUE_LIMIT,
 					step: 1,
 					clampValues: true,
 				},
@@ -116,7 +136,11 @@ export function GetLampActionDefinitions(self: ModuleInstance): CompanionActionD
 					self.log('error', `Lamp: Set channel value: ${channel}`)
 					return
 				}
-				self.transitions.run(channel.dmx! - 1, toNumber(action.options.value), toNumber(action.options.duration))
+				const index = channel.dmx! - 1
+				const value = toNumber(action.options.value)
+				const target =
+					action.options.unit === 'channel' ? self.lampUnits.set(channel.unit, index, value, self.data) : value
+				self.transitions.run(index, target, toNumber(action.options.duration))
 			},
 		},
 		lamp_offset: {
@@ -124,14 +148,15 @@ export function GetLampActionDefinitions(self: ModuleInstance): CompanionActionD
 			options: [
 				lampField(lamps),
 				...lampChannelFields(lamps),
+				unitField,
 				{
 					type: 'number',
 					id: 'value',
 					label: 'Value change',
-					description: 'Negative values decrease the channel',
+					description: 'In DMX or in the channel unit (eg -1 for -1%). Negative values decrease the channel',
 					default: 1,
-					min: -MAX_VALUE,
-					max: MAX_VALUE,
+					min: -UNIT_VALUE_LIMIT,
+					max: UNIT_VALUE_LIMIT,
 					step: 1,
 					clampValues: true,
 				},
@@ -144,7 +169,16 @@ export function GetLampActionDefinitions(self: ModuleInstance): CompanionActionD
 					return
 				}
 				const index = channel.dmx! - 1
-				const target = toDmxValue(self.data[index] + toNumber(action.options.value))
+				const change = toNumber(action.options.value)
+				const target =
+					action.options.unit === 'channel'
+						? self.lampUnits.set(
+								channel.unit,
+								index,
+								self.lampUnits.get(channel.unit, index, self.data) + change,
+								self.data,
+							)
+						: toDmxValue(self.data[index] + change)
 				self.transitions.run(index, target, toNumber(action.options.duration))
 			},
 		},

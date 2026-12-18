@@ -22,8 +22,11 @@ Any of the numeric fields can use variables and expressions, by switching the fi
 
 ### Lamp actions
 
-- **Lamp: Set channel value**: pick a lamp and one of its channels, and set it to a value (0-255).
-- **Lamp: Offset channel value**: change a lamp channel by an amount. Negative values decrease it; the result stays within 0-255.
+- **Lamp: Set channel value**: pick a lamp and one of its channels, and set it to a value.
+- **Lamp: Offset channel value**: change a lamp channel by an amount. Negative values decrease it.
+
+For both, **Value in** chooses _DMX (0-255)_ or _Channel unit_. In channel unit, "set 4000" on a 2700-6500 K channel sets 4000 K, and "offset -1" on a percent channel lowers it by exactly 1%; repeated steps do not drift from rounding. Values outside the range of the unit are limited to it.
+
 - **Lamp: Off**: set all channels of a lamp to 0.
 - **Lamp: All off**: set all channels of all lamps to 0.
 - **Lamp: Apply defaults**: set all lamp channels to their default values.
@@ -45,7 +48,9 @@ A lamp is a fixture made of several DMX channels, for example dimmer and colour 
 - **Number of lamps**: up to 32. Fields of lamps above this number are hidden, their settings are kept.
 - **Preset slots per lamp**: how many presets each lamp can store (1-8).
 - For each lamp: **Name** and **Number of channels** (up to 8).
-- For each channel: **Name**, **DMX address** (1-512) and **Default value** (0-255).
+- For each channel: **Name**, **DMX address** (1-512), **Default value** (0-255) and **Unit**.
+
+The unit lets buttons work in the units of the fixture instead of DMX values: _Percent (0-100%)_, colour temperature (_2700-6500 K_, _2700-8000 K_, _2800-10000 K_), _Angle 15-60°_, or _Custom range_, where you enter the value at DMX 0, the value at DMX 255 and the unit name. Values in between are spread evenly over 0-255. The default unit is DMX, so existing buttons behave as before.
 
 When the connection starts, every lamp channel is set to its default value straight away, so the lamps do not blink off at start-up. Saving the settings later keeps the current values; new defaults are used at the next start.
 

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { GetLampConfigFields } from '../config.js'
 import { getDefaultDmxAddress, getLampChannels, parseLamps, validateLampAddresses } from '../model.js'
 
+const percent = { id: 'percent', min: 0, max: 100, suffix: '%' }
+const dmx = { id: 'dmx', min: 0, max: 255, suffix: '' }
+
 describe('parseLamps', () => {
 	it('reads lamps and channels from the stored config keys', () => {
 		const lamps = parseLamps({
@@ -11,6 +14,7 @@ describe('parseLamps', () => {
 			lamp_0_channel_0_name: 'Dimmer',
 			lamp_0_channel_0_dmx: 211,
 			lamp_0_channel_0_default: 128,
+			lamp_0_channel_0_unit: 'percent',
 			lamp_0_channel_1_dmx: 212,
 		})
 
@@ -20,8 +24,16 @@ describe('parseLamps', () => {
 				index: 0,
 				name: 'Key light',
 				channels: [
-					{ id: 'lamp_0_channel_0', lampIndex: 0, index: 0, name: 'Dimmer', dmx: 211, defaultValue: 128 },
-					{ id: 'lamp_0_channel_1', lampIndex: 0, index: 1, name: 'Channel 2', dmx: 212, defaultValue: 0 },
+					{
+						id: 'lamp_0_channel_0',
+						lampIndex: 0,
+						index: 0,
+						name: 'Dimmer',
+						dmx: 211,
+						defaultValue: 128,
+						unit: percent,
+					},
+					{ id: 'lamp_0_channel_1', lampIndex: 0, index: 1, name: 'Channel 2', dmx: 212, defaultValue: 0, unit: dmx },
 				],
 			},
 		])

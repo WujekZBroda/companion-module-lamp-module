@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type ModuleInstance from '../../main.js'
 import { GetLampActionDefinitions } from '../actions.js'
+import { LampUnitState } from '../units.js'
 
 const config = {
 	host: '127.0.0.1',
@@ -14,6 +15,8 @@ const config = {
 	lamp_0_channel_0_dmx: 211,
 	lamp_0_channel_0_default: 100,
 	lamp_0_channel_1_dmx: 212,
+	lamp_0_channel_1_unit: 'percent',
+	lamp_0_channel_0_unit: 'cct_2700_6500',
 	lamp_1_name: 'Fill',
 	lamp_1_channel_count: 1,
 	lamp_1_channel_0_dmx: 0, // invalid
@@ -26,6 +29,7 @@ function makeSelf() {
 		transitions: { run: vi.fn(), stopAll: vi.fn() },
 		log: vi.fn(),
 		doSend: vi.fn(),
+		lampUnits: new LampUnitState(),
 	}
 }
 
@@ -86,6 +90,55 @@ describe('lamp actions', () => {
 			duration: 0,
 		})
 		expect(self.transitions.run).toHaveBeenLastCalledWith(210, 255, 0)
+	})
+
+	it('lamp_set in the channel unit converts to DMX', async () => {
+		await runAction(self, 'lamp_set', {
+			lamp: 'lamp_0',
+			lamp_0_channel: 'lamp_0_channel_0',
+			unit: 'channel',
+			value: 4600,
+			duration: 0,
+		})
+		expect(self.transitions.run).toHaveBeenLastCalledWith(210, 127.5, 0)
+
+		await runAction(self, 'lamp_set', {
+			lamp: 'lamp_0',
+			lamp_0_channel: 'lamp_0_channel_0',
+			unit: 'channel',
+			value: 9000,
+			duration: 0,
+		})
+		expect(self.transitions.run).toHaveBeenLastCalledWith(210, 255, 0)
+	})
+
+	it('lamp_offset in percent does not drift over repeated steps', async () => {
+		// Apply each fade at once, as the transition tick would
+		self.transitions.run.mockImplementation((index: number, to: number) => {
+			self.data[index] = to
+		})
+		for (let i = 0; i < 10; i++) {
+			await runAction(self, 'lamp_offset', {
+				lamp: 'lamp_0',
+				lamp_0_channel: 'lamp_0_channel_1',
+				unit: 'channel',
+				value: 1,
+				duration: 0,
+			})
+		}
+		expect(self.data[211]).toBeCloseTo(25.5, 6) // exactly 10%, not 10 x round(2.55) = 30
+	})
+
+	it('lamp_offset in the channel unit follows changes made by other actions', async () => {
+		self.data[211] = 255 // eg set by Set Value: 100%
+		await runAction(self, 'lamp_offset', {
+			lamp: 'lamp_0',
+			lamp_0_channel: 'lamp_0_channel_1',
+			unit: 'channel',
+			value: -50,
+			duration: 0,
+		})
+		expect(self.transitions.run).toHaveBeenLastCalledWith(211, 127.5, 0)
 	})
 
 	it('logs an error for missing or invalid channels', async () => {

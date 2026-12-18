@@ -9,6 +9,7 @@ import { GetFeedbackDefinitions, type FeedbacksSchema } from './feedbacks.js'
 import { getFrameLength } from './lamps/frame.js'
 import { parseLamps, validateLampAddresses } from './lamps/model.js'
 import { applyLampDefaults } from './lamps/defaults.js'
+import { LampUnitState } from './lamps/units.js'
 
 export type ModuleSchema = {
 	config: ModuleConfig
@@ -25,6 +26,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 
 	readonly data: number[] = new Array<number>(MAX_CHANNEL).fill(0)
 	transitions!: Transitions // Setup in init()
+	readonly lampUnits = new LampUnitState()
 
 	#client: ArtNetClient | undefined
 	#frameLength = MAX_CHANNEL

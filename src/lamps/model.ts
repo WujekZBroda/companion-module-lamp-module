@@ -1,8 +1,9 @@
 import type { JsonValue } from '@companion-module/base'
 import { MAX_CHANNEL, MAX_VALUE } from '../constants.js'
 import { MAX_CHANNELS_PER_LAMP, MAX_LAMPS } from './constants.js'
+import { parseChannelUnit, type ChannelUnit } from './units.js'
 
-/** The stored lamp config keys: lamp_number, lamp_N_name, lamp_N_channel_count, lamp_N_channel_C_{name,dmx,default}, lamp_N_presets */
+/** The stored lamp config keys: lamp_number, lamp_N_name, lamp_N_channel_count, lamp_N_channel_C_{name,dmx,default,unit,min,max,suffix}, lamp_N_presets */
 export type LampConfig = {
 	[key: `lamp_${string}`]: JsonValue
 	lamp_number: number
@@ -23,6 +24,8 @@ export interface LampChannel {
 	readonly dmx: number | null
 	/** Value sent when the module starts, 0-255 */
 	readonly defaultValue: number
+	/** Unit used by actions, variables and feedbacks that work in the channel unit */
+	readonly unit: ChannelUnit
 }
 
 export interface Lamp {
@@ -68,6 +71,7 @@ export function getLampChannels(config: LampConfigSource, lampIndex: number): La
 			name: typeof name === 'string' && name.trim() ? name.trim() : `Channel ${c + 1}`,
 			dmx: parseDmxAddress(config[`${prefix}_dmx`] ?? getDefaultDmxAddress(lampIndex, c)),
 			defaultValue: clampInt(config[`${prefix}_default`], 0, MAX_VALUE, 0),
+			unit: parseChannelUnit(config, prefix),
 		})
 	}
 	return channels
