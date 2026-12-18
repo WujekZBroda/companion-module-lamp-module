@@ -33,6 +33,8 @@ A lamp is a fixture made of several DMX channels, for example dimmer and colour 
 - For each lamp: **Name** and **Number of channels** (up to 8).
 - For each channel: **Name**, **DMX address** (1-512) and **Default value** (0-255).
 
+When the connection starts, every lamp channel is set to its default value straight away, so the lamps do not blink off at start-up. Saving the settings later keeps the current values; new defaults are used at the next start.
+
 New channels get their own block of 8 addresses per lamp (lamp 1: 1-8, lamp 2: 9-16 and so on); change them to match your fixtures. Two channels on the same address, or an address outside 1-512, are reported as warnings in the connection log every time the settings are saved. A channel with an invalid address is ignored.
 
 ### Channels to send

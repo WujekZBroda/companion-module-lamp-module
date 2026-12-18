@@ -8,6 +8,7 @@ import { GetConfigFields, type ModuleConfig } from './config.js'
 import { GetFeedbackDefinitions, type FeedbacksSchema } from './feedbacks.js'
 import { getFrameLength } from './lamps/frame.js'
 import { parseLamps, validateLampAddresses } from './lamps/model.js'
+import { applyLampDefaults } from './lamps/defaults.js'
 
 export type ModuleSchema = {
 	config: ModuleConfig
@@ -39,7 +40,11 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 		this.setActionDefinitions(GetActionDefinitions(this))
 		this.setFeedbackDefinitions(GetFeedbackDefinitions(this))
 
+		// Start from the lamp defaults, so that the first frame does not switch the lamps off
+		applyLampDefaults(this.data, parseLamps(config))
+
 		await this.configUpdated(config)
+		this.doSend()
 	}
 
 	async configUpdated(config: ModuleConfig): Promise<void> {

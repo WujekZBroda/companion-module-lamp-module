@@ -12,6 +12,7 @@ For developers and reviewers. User documentation is in [companion/HELP.md](compa
 | ------------------------ | ------------------------------------------------------------------------------------------------- |
 | `src/lamps/model.ts`     | `parseLamps`, `getLampChannels`, `validateLampAddresses`: typed view of the flat lamp config keys |
 | `src/lamps/config.ts`    | Lamp config fields (pre-created for 32 lamps x 8 channels, shown with `isVisibleExpression`)      |
+| `src/lamps/defaults.ts`  | `applyLampDefaults`: writes channel defaults into the DMX buffer                                  |
 | `src/lamps/frame.ts`     | Frame length for the "Channels to send" option                                                    |
 | `src/lamps/upgrades.ts`  | Lamp upgrade scripts                                                                              |
 | `src/lamps/constants.ts` | Lamp limits                                                                                       |
@@ -30,4 +31,5 @@ For developers and reviewers. User documentation is in [companion/HELP.md](compa
 - Upgrade script of lamp-module 0.0.x ported to API 2.x at index 0.
 - `send_channels` config option: full universe (default) or up to the highest lamp channel. Missing value means full universe, so no upgrade script.
 - Lamp model and config fields. Field ids and stored keys are the same as in 0.0.x; `isVisible` functions became `isVisibleExpression`. Default DMX address of a channel field changed from 1 to `lamp * 8 + channel + 1`; this only affects values that were never saved. Invalid and duplicated addresses are logged as warnings on every config update.
+- Start-up: lamp defaults are written into the buffer in `init()` before the Art-Net client exists, and the first frame is sent right after `configUpdated()`. 0.0.x sent an all-zero frame first. `configUpdated()` does not touch the buffer, so saving the config keeps the current values.
 - vitest with tests, CI test job.
