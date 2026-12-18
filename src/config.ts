@@ -1,6 +1,8 @@
 import { Regex, type SomeCompanionConfigField } from '@companion-module/base'
 import { MAX_UNIVERSE, TIMER_SLOW_DEFAULT, TIMER_FAST_DEFAULT } from './constants.js'
 import { SEND_CHANNELS_DEFAULT, type SendChannelsMode } from './lamps/frame.js'
+import { GetLampConfigFields } from './lamps/config.js'
+import type { LampConfig } from './lamps/model.js'
 
 export type ModuleConfig = {
 	host: string
@@ -8,7 +10,7 @@ export type ModuleConfig = {
 	timer_slow: number
 	timer_fast: number
 	send_channels?: SendChannelsMode
-}
+} & LampConfig
 
 export function GetConfigFields(): SomeCompanionConfigField[] {
 	return [
@@ -71,5 +73,6 @@ export function GetConfigFields(): SomeCompanionConfigField[] {
 			max: Number.MAX_SAFE_INTEGER,
 			step: 1,
 		},
+		...GetLampConfigFields(),
 	]
 }

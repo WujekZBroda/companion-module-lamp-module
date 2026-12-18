@@ -7,6 +7,7 @@ import { GetActionDefinitions, type ActionsSchema } from './actions.js'
 import { GetConfigFields, type ModuleConfig } from './config.js'
 import { GetFeedbackDefinitions, type FeedbacksSchema } from './feedbacks.js'
 import { getFrameLength } from './lamps/frame.js'
+import { parseLamps, validateLampAddresses } from './lamps/model.js'
 
 export type ModuleSchema = {
 	config: ModuleConfig
@@ -57,7 +58,10 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 			this.#client = undefined
 		}
 
-		this.#frameLength = getFrameLength(this.config.send_channels, this.config)
+		const lamps = parseLamps(this.config)
+		for (const problem of validateLampAddresses(lamps)) this.log('warn', problem)
+
+		this.#frameLength = getFrameLength(this.config.send_channels, lamps)
 		if (this.config.send_channels === 'lamps') {
 			if (this.#frameLength < MAX_CHANNEL) {
 				this.log('info', `Sending channels 1-${this.#frameLength} (up to highest lamp channel)`)

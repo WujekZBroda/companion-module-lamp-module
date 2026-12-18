@@ -24,13 +24,17 @@ Any of the numeric fields can use variables and expressions, by switching the fi
 
 - Channel Value: The value currently being sent for a channel. This can be stored into a local variable, to show the value on a button
 
+### Lamps
+
+A lamp is a fixture made of several DMX channels, for example dimmer and colour temperature. Lamps are set up in the connection settings:
+
+- **Number of lamps**: up to 32. Fields of lamps above this number are hidden, their settings are kept.
+- **Preset slots per lamp**: how many presets each lamp can store (1-8).
+- For each lamp: **Name** and **Number of channels** (up to 8).
+- For each channel: **Name**, **DMX address** (1-512) and **Default value** (0-255).
+
+New channels get their own block of 8 addresses per lamp (lamp 1: 1-8, lamp 2: 9-16 and so on); change them to match your fixtures. Two channels on the same address, or an address outside 1-512, are reported as warnings in the connection log every time the settings are saved. A channel with an invalid address is ignored.
+
 ### Channels to send
 
 Art-Net always sends channels from 1 upwards. _Full universe (512)_ (default) sends every channel. _Up to highest lamp channel_ stops after the last channel used by a lamp, which helps when another source controls the upper channels of the same universe. Two sources on one universe only work with a node that merges them (HTP or LTP); otherwise the lamps flicker.
-
-### Notes for developers and reviewers
-
-- This repository is a fork of [bitfocus/companion-module-generic-artnet](https://github.com/bitfocus/companion-module-generic-artnet). Upstream files in `src/` are changed as little as possible; lamp features live in `src/lamps/`. Upstream releases are merged with `git merge upstream/master`, so conflicts should only appear in the few hook lines in upstream files.
-- Stack as upstream: TypeScript, ESM, `@companion-module/base` ~2.1, Node 26, Yarn 4. Commands: `yarn build`, `yarn lint`, `yarn test` (vitest, tests in `__tests__` folders), `yarn package`.
-- `UpgradeScripts` in `src/upgrades.ts` is append-only. Index 0 is the upgrade script of lamp-module 0.0.x, which existing connections have already run; upstream scripts follow. Any change to action, feedback or config ids or options needs a new script at the end.
-- The manifest `legacyIds` does not contain upstream's `artnet`, so Generic Art-Net connections are never migrated into this module.
