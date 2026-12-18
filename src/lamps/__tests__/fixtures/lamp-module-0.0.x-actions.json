@@ -1,0 +1,74 @@
+[
+	{
+		"actionId": "set_value_by_lamp_channel",
+		"options": {
+			"lamp": { "isExpression": false, "value": "lamp_0" },
+			"lamp_0_channel": { "isExpression": false, "value": "lamp_0_channel_0" },
+			"value": { "isExpression": false, "value": "$(local:dmx_value)" },
+			"duration": { "isExpression": false, "value": "500" }
+		}
+	},
+	{
+		"actionId": "offset_value_by_channel_name",
+		"options": {
+			"lamp": { "isExpression": false, "value": "lamp_1" },
+			"lamp_1_channel": { "isExpression": false, "value": "lamp_1_channel_1" },
+			"value": { "isExpression": false, "value": "-$(local:dmx_value)" },
+			"duration": { "isExpression": false, "value": "0" }
+		}
+	},
+	{
+		"actionId": "offset_value_by_channel_name",
+		"options": {
+			"lamp": { "isExpression": false, "value": "lamp_1" },
+			"lamp_1_channel": { "isExpression": false, "value": "lamp_1_channel_1" },
+			"value": { "isExpression": false, "value": "+$(local:dmx_value)" },
+			"duration": { "isExpression": false, "value": "0" }
+		}
+	},
+	{
+		"actionId": "save_lamp_preset",
+		"options": {
+			"lamp": { "isExpression": false, "value": "lamp_2" },
+			"preset": { "isExpression": false, "value": 3 }
+		}
+	},
+	{
+		"actionId": "recall_lamp_preset",
+		"options": {
+			"lamp": { "isExpression": false, "value": "lamp_2" },
+			"preset": { "isExpression": false, "value": 3 },
+			"duration": { "isExpression": false, "value": "1000" }
+		}
+	},
+	{
+		"actionId": "lamp_off",
+		"options": {
+			"lamp": { "isExpression": false, "value": "lamp_0" },
+			"duration": { "isExpression": false, "value": "" }
+		}
+	},
+	{
+		"actionId": "all_off",
+		"options": { "duration": { "isExpression": false, "value": "2000" } }
+	},
+	{
+		"actionId": "apply_lamp_defaults",
+		"options": {}
+	},
+	{
+		"actionId": "set",
+		"options": {
+			"channel": { "isExpression": false, "value": "211" },
+			"value": { "isExpression": false, "value": "$(internal:time_s)" },
+			"duration": { "isExpression": false, "value": "0" }
+		}
+	},
+	{
+		"actionId": "set_complex",
+		"options": {
+			"params": { "isExpression": false, "value": "1,0;2,255;" },
+			"duration": { "isExpression": false, "value": "100" }
+		}
+	}
+]

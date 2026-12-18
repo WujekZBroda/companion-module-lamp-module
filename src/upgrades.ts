@@ -8,7 +8,7 @@ import {
 	type JsonValue,
 } from '@companion-module/base'
 import type { ModuleConfig } from './config.js'
-import { upgradeOffsetByChannelName } from './lamps/upgrades.js'
+import { upgradeLampModule010, upgradeOffsetByChannelName } from './lamps/upgrades.js'
 
 type LegacyModuleConfig = ModuleConfig & {
 	host_dd?: string
@@ -100,4 +100,5 @@ export const UpgradeScripts: CompanionStaticUpgradeScript<ModuleConfig>[] = [
 	upgradeOffsetByChannelName,
 	upgradeCombineHostConfigs,
 	upgradeMergeVariableActions,
+	upgradeLampModule010,
 ]

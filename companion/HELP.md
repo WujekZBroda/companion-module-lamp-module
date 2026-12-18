@@ -30,6 +30,10 @@ Any of the numeric fields can use variables and expressions, by switching the fi
 
 All lamp actions except Apply defaults can fade, by setting a fade time. The channel list shows the channels of the selected lamp, by name. Value, value change and fade time can use variables and expressions; fractional results (for example from a percentage calculation) are rounded when sent.
 
+### Upgrading from lamp-module 0.0.x
+
+Buttons and settings made with 0.0.x are converted automatically when the connection starts with this version: action names are updated and values written as text, including variables such as `-$(local:dmx_value)`, keep working. Export your configuration before upgrading, as a backup.
+
 ### Feedbacks
 
 - Channel Value: The value currently being sent for a channel. This can be stored into a local variable, to show the value on a button
