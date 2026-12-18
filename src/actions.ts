@@ -2,13 +2,14 @@ import type { CompanionActionDefinitions, CompanionInputFieldNumber } from '@com
 import type ModuleInstance from './main.js'
 import { MAX_CHANNEL, MAX_VALUE } from './constants.js'
 import { toDmxValue } from './artnet.js'
+import { GetLampActionDefinitions, type LampActionsSchema } from './lamps/actions.js'
 
 export type ActionsSchema = {
 	set: { options: { channel: number; value: number; duration: number } }
 	set_complex: { options: { params: string; duration: number } }
 	set_consecutive: { options: { start: number; values: string; duration: number } }
 	offset: { options: { channel: number; value: number; duration: number } }
-}
+} & LampActionsSchema
 
 /** Convert a value to a number, falling back to 0 when it is not a valid number */
 function toNumber(value: unknown): number {
@@ -215,5 +216,6 @@ export function GetActionDefinitions(self: ModuleInstance): CompanionActionDefin
 				self.transitions.run(channel, isNaN(newval) ? 0 : newval, toNumber(action.options.duration))
 			},
 		},
+		...GetLampActionDefinitions(self),
 	}
 }
