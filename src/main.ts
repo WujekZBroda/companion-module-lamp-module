@@ -63,6 +63,9 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 			this.#client = undefined
 		}
 
+		// Lamp and channel choices of the actions depend on the config
+		this.setActionDefinitions(GetActionDefinitions(this))
+
 		const lamps = parseLamps(this.config)
 		for (const problem of validateLampAddresses(lamps)) this.log('warn', problem)
 

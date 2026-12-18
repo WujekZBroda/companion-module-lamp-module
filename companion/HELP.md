@@ -20,6 +20,16 @@ Each action can fade to the new value, by setting a fade time.
 
 Any of the numeric fields can use variables and expressions, by switching the field to expression mode. Existing 'by Custom Variable' actions have been converted to the equivalent action using expressions.
 
+### Lamp actions
+
+- **Lamp: Set channel value**: pick a lamp and one of its channels, and set it to a value (0-255).
+- **Lamp: Offset channel value**: change a lamp channel by an amount. Negative values decrease it; the result stays within 0-255.
+- **Lamp: Off**: set all channels of a lamp to 0.
+- **Lamp: All off**: set all channels of all lamps to 0.
+- **Lamp: Apply defaults**: set all lamp channels to their default values.
+
+All lamp actions except Apply defaults can fade, by setting a fade time. The channel list shows the channels of the selected lamp, by name. Value, value change and fade time can use variables and expressions; fractional results (for example from a percentage calculation) are rounded when sent.
+
 ### Feedbacks
 
 - Channel Value: The value currently being sent for a channel. This can be stored into a local variable, to show the value on a button

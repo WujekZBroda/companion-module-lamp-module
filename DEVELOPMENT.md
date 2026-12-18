@@ -8,14 +8,15 @@ For developers and reviewers. User documentation is in [companion/HELP.md](compa
 - Stack as upstream: TypeScript, ESM, `@companion-module/base` ~2.1 (Companion 5.0+), Node 26, Yarn 4.
 - Commands: `yarn build`, `yarn lint`, `yarn test` (vitest, tests in `__tests__` folders), `yarn package`.
 
-| Path                     | Role                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `src/lamps/model.ts`     | `parseLamps`, `getLampChannels`, `validateLampAddresses`: typed view of the flat lamp config keys |
-| `src/lamps/config.ts`    | Lamp config fields (pre-created for 32 lamps x 8 channels, shown with `isVisibleExpression`)      |
-| `src/lamps/defaults.ts`  | `applyLampDefaults`: writes channel defaults into the DMX buffer                                  |
-| `src/lamps/frame.ts`     | Frame length for the "Channels to send" option                                                    |
-| `src/lamps/upgrades.ts`  | Lamp upgrade scripts                                                                              |
-| `src/lamps/constants.ts` | Lamp limits                                                                                       |
+| Path                     | Role                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `src/lamps/model.ts`     | `parseLamps`, `getLampChannels`, `validateLampAddresses`: typed view of the flat lamp config keys                   |
+| `src/lamps/config.ts`    | Lamp config fields (pre-created for 32 lamps x 8 channels, shown with `isVisibleExpression`)                        |
+| `src/lamps/actions.ts`   | Lamp actions; definitions are rebuilt on every config update, because lamp and channel choices come from the config |
+| `src/lamps/defaults.ts`  | `applyLampDefaults`: writes channel defaults into the DMX buffer                                                    |
+| `src/lamps/frame.ts`     | Frame length for the "Channels to send" option                                                                      |
+| `src/lamps/upgrades.ts`  | Lamp upgrade scripts                                                                                                |
+| `src/lamps/constants.ts` | Lamp limits                                                                                                         |
 
 ## Rules
 
@@ -32,4 +33,5 @@ For developers and reviewers. User documentation is in [companion/HELP.md](compa
 - `send_channels` config option: full universe (default) or up to the highest lamp channel. Missing value means full universe, so no upgrade script.
 - Lamp model and config fields. Field ids and stored keys are the same as in 0.0.x; `isVisible` functions became `isVisibleExpression`. Default DMX address of a channel field changed from 1 to `lamp * 8 + channel + 1`; this only affects values that were never saved. Invalid and duplicated addresses are logged as warnings on every config update.
 - Start-up: lamp defaults are written into the buffer in `init()` before the Art-Net client exists, and the first frame is sent right after `configUpdated()`. 0.0.x sent an all-zero frame first. `configUpdated()` does not touch the buffer, so saving the config keeps the current values.
+- Lamp actions on API 2.x number fields (expressions instead of `parseVariablesInString`, `isVisibleExpression` instead of `isVisible` functions). Value fields are not `asInteger`, because user expressions often return fractions; values are rounded when the frame is built. The channel option of lamp `N` keeps its 0.0.x id `lamp_N_channel` with values `lamp_N_channel_C`. Renamed action ids (0.0.x → 0.1.0): `set_value_by_lamp_channel` → `lamp_set`, `offset_value_by_channel_name` → `lamp_offset`, `all_off` → `lamp_all_off`, `apply_lamp_defaults` → `lamp_defaults_apply`; `lamp_off` is unchanged. The upgrade script for these ids is still to come, so this state must not be released.
 - vitest with tests, CI test job.

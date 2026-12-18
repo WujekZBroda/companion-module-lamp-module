@@ -1,0 +1,117 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type ModuleInstance from '../../main.js'
+import { GetLampActionDefinitions } from '../actions.js'
+
+const config = {
+	host: '127.0.0.1',
+	universe: 0,
+	timer_slow: 1000,
+	timer_fast: 40,
+	lamp_number: 2,
+	preset_slots: 5,
+	lamp_0_name: 'Key',
+	lamp_0_channel_count: 2,
+	lamp_0_channel_0_dmx: 211,
+	lamp_0_channel_0_default: 100,
+	lamp_0_channel_1_dmx: 212,
+	lamp_1_name: 'Fill',
+	lamp_1_channel_count: 1,
+	lamp_1_channel_0_dmx: 0, // invalid
+}
+
+function makeSelf() {
+	return {
+		config,
+		data: new Array<number>(512).fill(0),
+		transitions: { run: vi.fn(), stopAll: vi.fn() },
+		log: vi.fn(),
+		doSend: vi.fn(),
+	}
+}
+
+type FakeSelf = ReturnType<typeof makeSelf>
+
+async function runAction(self: FakeSelf, actionId: string, options: Record<string, unknown>): Promise<void> {
+	const actions = GetLampActionDefinitions(self as unknown as ModuleInstance) as unknown as Record<
+		string,
+		{ callback: (action: { options: Record<string, unknown> }, context: unknown) => unknown }
+	>
+	await actions[actionId].callback({ options }, {})
+}
+
+describe('lamp actions', () => {
+	let self: FakeSelf
+
+	beforeEach(() => {
+		self = makeSelf()
+	})
+
+	it('builds lamp and per-lamp channel choices from the config', () => {
+		const actions = GetLampActionDefinitions(self as unknown as ModuleInstance)
+		const options = actions.lamp_set.options
+		expect(options[0]).toMatchObject({
+			id: 'lamp',
+			choices: [
+				{ id: 'lamp_0', label: 'Key' },
+				{ id: 'lamp_1', label: 'Fill' },
+			],
+		})
+		expect(options[1]).toMatchObject({ id: 'lamp_0_channel', isVisibleExpression: "$(options:lamp) == 'lamp_0'" })
+	})
+
+	it('lamp_set fades the selected channel to the value', async () => {
+		await runAction(self, 'lamp_set', {
+			lamp: 'lamp_0',
+			lamp_0_channel: 'lamp_0_channel_1',
+			value: 127.5,
+			duration: 500,
+		})
+		expect(self.transitions.run).toHaveBeenCalledWith(211, 127.5, 500)
+	})
+
+	it('lamp_offset adds signed and fractional changes and clamps the result', async () => {
+		self.data[210] = 100
+		await runAction(self, 'lamp_offset', {
+			lamp: 'lamp_0',
+			lamp_0_channel: 'lamp_0_channel_0',
+			value: -2.55,
+			duration: 0,
+		})
+		expect(self.transitions.run).toHaveBeenLastCalledWith(210, 97, 0)
+
+		await runAction(self, 'lamp_offset', {
+			lamp: 'lamp_0',
+			lamp_0_channel: 'lamp_0_channel_0',
+			value: 300,
+			duration: 0,
+		})
+		expect(self.transitions.run).toHaveBeenLastCalledWith(210, 255, 0)
+	})
+
+	it('logs an error for missing or invalid channels', async () => {
+		await runAction(self, 'lamp_set', { lamp: '', value: 1, duration: 0 })
+		await runAction(self, 'lamp_set', { lamp: 'lamp_1', lamp_1_channel: 'lamp_1_channel_0', value: 1, duration: 0 })
+		expect(self.transitions.run).not.toHaveBeenCalled()
+		expect(self.log).toHaveBeenCalledTimes(2)
+	})
+
+	it('lamp_off and lamp_all_off fade valid channels to 0', async () => {
+		await runAction(self, 'lamp_off', { lamp: 'lamp_0', duration: 1000 })
+		expect(self.transitions.run.mock.calls).toEqual([
+			[210, 0, 1000],
+			[211, 0, 1000],
+		])
+
+		self.transitions.run.mockClear()
+		await runAction(self, 'lamp_all_off', { duration: 0 })
+		expect(self.transitions.run).toHaveBeenCalledTimes(2)
+	})
+
+	it('lamp_defaults_apply writes the defaults and sends', async () => {
+		self.data[210] = 5
+		await runAction(self, 'lamp_defaults_apply', {})
+		expect(self.transitions.stopAll).toHaveBeenCalled()
+		expect(self.data[210]).toBe(100)
+		expect(self.doSend).toHaveBeenCalled()
+	})
+})
