@@ -8,6 +8,7 @@ import {
 	type JsonValue,
 } from '@companion-module/base'
 import type { ModuleConfig } from './config.js'
+import { upgradeOffsetByChannelName } from './lamps/upgrades.js'
 
 type LegacyModuleConfig = ModuleConfig & {
 	host_dd?: string
@@ -90,7 +91,13 @@ function upgradeMergeVariableActions(
 	return res
 }
 
+/**
+ * Order matters: Companion stores the index of the last script it ran per connection.
+ * Index 0 is the lamp-module 0.0.x script (existing connections already ran it),
+ * upstream scripts follow, new lamp scripts are only ever appended.
+ */
 export const UpgradeScripts: CompanionStaticUpgradeScript<ModuleConfig>[] = [
+	upgradeOffsetByChannelName,
 	upgradeCombineHostConfigs,
 	upgradeMergeVariableActions,
 ]
