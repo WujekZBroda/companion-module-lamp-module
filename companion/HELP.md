@@ -24,6 +24,10 @@ Any of the numeric fields can use variables and expressions, by switching the fi
 
 - Channel Value: The value currently being sent for a channel. This can be stored into a local variable, to show the value on a button
 
+### Channels to send
+
+Art-Net always sends channels from 1 upwards. _Full universe (512)_ (default) sends every channel. _Up to highest lamp channel_ stops after the last channel used by a lamp, which helps when another source controls the upper channels of the same universe. Two sources on one universe only work with a node that merges them (HTP or LTP); otherwise the lamps flicker.
+
 ### Notes for developers and reviewers
 
 - This repository is a fork of [bitfocus/companion-module-generic-artnet](https://github.com/bitfocus/companion-module-generic-artnet). Upstream files in `src/` are changed as little as possible; lamp features live in `src/lamps/`. Upstream releases are merged with `git merge upstream/master`, so conflicts should only appear in the few hook lines in upstream files.
