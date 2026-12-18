@@ -1,4 +1,6 @@
-## Generic Artnet
+## Lamp module (Art-Net)
+
+Based on the Generic Art-Net module. Lamp features (lamps made of several DMX channels, presets, units) are being added in version 0.1.0.
 
 This module will transmit ArtNet packets to the ip and universe you specify below. If you need multiple universes, use multiple artnet instances.
 
