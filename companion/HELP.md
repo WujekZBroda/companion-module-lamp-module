@@ -33,6 +33,17 @@ For both, **Value in** chooses _DMX (0-255)_ or _Channel unit_. In channel unit,
 
 All lamp actions except Apply defaults can fade, by setting a fade time. The channel list shows the channels of the selected lamp, by name. Value, value change and fade time can use variables and expressions; fractional results (for example from a percentage calculation) are rounded when sent.
 
+### Lamp presets
+
+A preset stores the current values of all channels of a lamp in a numbered slot. The number of slots is set by **Preset slots per lamp** in the connection settings.
+
+- **Lamp: Save preset**: store the current values of a lamp in a slot. An existing preset in that slot is replaced.
+- **Lamp: Recall preset**: set the lamp to the values stored in a slot, optionally with a fade.
+- **Lamp: Save preset for all lamps**: store the current values of every lamp in the same slot.
+- **Lamp: Recall preset for all lamps**: recall that slot on every lamp that has it.
+
+Recalling an empty slot changes nothing and logs a warning. Presets are stored per channel in the connection settings, so they are kept when the module restarts, are part of a configuration export, and stay valid when you change a channel's DMX address. Presets saved with 0.0.x keep working.
+
 ### Upgrading from lamp-module 0.0.x
 
 Buttons and settings made with 0.0.x are converted automatically when the connection starts with this version: action names are updated and values written as text, including variables such as `-$(local:dmx_value)`, keep working. Export your configuration before upgrading, as a backup.

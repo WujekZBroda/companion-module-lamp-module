@@ -8,6 +8,7 @@ import { MAX_VALUE } from '../constants.js'
 import { toDmxValue } from '../artnet.js'
 import { applyLampDefaults } from './defaults.js'
 import { getLampChannels, parseLamps, type Lamp, type LampChannel } from './model.js'
+import { getPresetChoices, getSnapshotChanges, parseLampPresets, presetsConfigKey, snapshotLamp } from './presets.js'
 
 /** `dmx`: the value is DMX 0-255. `channel`: the value is in the unit of the channel, eg % or K */
 type ValueUnit = 'dmx' | 'channel'
@@ -20,6 +21,10 @@ export type LampActionsSchema = {
 	lamp_off: { options: { lamp: string; duration: number } }
 	lamp_all_off: { options: { duration: number } }
 	lamp_defaults_apply: { options: Record<string, never> }
+	lamp_preset_save: { options: { lamp: string; preset: number } }
+	lamp_preset_recall: { options: { lamp: string; preset: number; duration: number } }
+	lamp_preset_save_all: { options: { preset: number } }
+	lamp_preset_recall_all: { options: { preset: number; duration: number } }
 }
 
 const durationField: CompanionInputFieldNumber<'duration'> = {
@@ -105,6 +110,42 @@ function fadeChannelsToZero(self: ModuleInstance, channels: readonly LampChannel
 		applied++
 	}
 	return applied
+}
+
+function presetField(self: ModuleInstance): CompanionInputFieldDropdown<'preset'> {
+	const choices = getPresetChoices(self.config)
+	return { type: 'dropdown', id: 'preset', label: 'Preset slot', default: choices[0].id, choices }
+}
+
+function parseSlot(preset: unknown): string | null {
+	const slot = Math.floor(Number(preset))
+	return Number.isFinite(slot) && slot >= 1 ? String(slot) : null
+}
+
+/** Save the current values of the lamps into a preset slot, with a single config save */
+function saveLampPresets(self: ModuleInstance, lamps: readonly Lamp[], slot: string): void {
+	const newConfig = { ...self.config }
+	for (const lamp of lamps) {
+		const key = presetsConfigKey(lamp.index)
+		const store = parseLampPresets(newConfig[key])
+		store[slot] = snapshotLamp(lamp, self.data)
+		newConfig[key] = JSON.stringify(store)
+	}
+	self.config = newConfig
+	self.saveConfig(newConfig)
+}
+
+/** Fade the lamps to a preset slot. Returns the lamps that had something saved in the slot */
+function recallLampPresets(self: ModuleInstance, lamps: readonly Lamp[], slot: string, duration: number): Lamp[] {
+	const recalled: Lamp[] = []
+	for (const lamp of lamps) {
+		const snapshot = parseLampPresets(self.config[presetsConfigKey(lamp.index)])[slot]
+		if (!snapshot) continue
+		const changes = getSnapshotChanges(lamp, snapshot)
+		for (const { index, value } of changes) self.transitions.run(index, value, duration)
+		if (changes.length > 0) recalled.push(lamp)
+	}
+	return recalled
 }
 
 export function GetLampActionDefinitions(self: ModuleInstance): CompanionActionDefinitions<LampActionsSchema> {
@@ -206,6 +247,68 @@ export function GetLampActionDefinitions(self: ModuleInstance): CompanionActionD
 				const channels = parseLamps(self.config).flatMap((lamp) => lamp.channels)
 				if (fadeChannelsToZero(self, channels, toNumber(action.options.duration)) === 0) {
 					self.log('warn', 'Lamp: All off: no lamp channels configured')
+				}
+			},
+		},
+		lamp_preset_save: {
+			name: 'Lamp: Save preset',
+			description: 'Store the current values of a lamp in a preset slot',
+			options: [lampField(lamps), presetField(self)],
+			callback: (action) => {
+				const lampIndex = parseLampIndex(action.options.lamp)
+				const lamp = lampIndex === null ? undefined : parseLamps(self.config)[lampIndex]
+				const slot = parseSlot(action.options.preset)
+				if (!lamp || !slot) {
+					self.log('error', 'Lamp: Save preset: no lamp or preset slot selected')
+					return
+				}
+				saveLampPresets(self, [lamp], slot)
+				self.log('info', `Saved ${lamp.name} preset ${slot}`)
+			},
+		},
+		lamp_preset_recall: {
+			name: 'Lamp: Recall preset',
+			options: [lampField(lamps), presetField(self), durationField],
+			callback: (action) => {
+				const lampIndex = parseLampIndex(action.options.lamp)
+				const lamp = lampIndex === null ? undefined : parseLamps(self.config)[lampIndex]
+				const slot = parseSlot(action.options.preset)
+				if (!lamp || !slot) {
+					self.log('error', 'Lamp: Recall preset: no lamp or preset slot selected')
+					return
+				}
+				if (recallLampPresets(self, [lamp], slot, toNumber(action.options.duration)).length === 0) {
+					self.log('warn', `Lamp: Recall preset: ${lamp.name} preset ${slot} is empty`)
+				}
+			},
+		},
+		lamp_preset_save_all: {
+			name: 'Lamp: Save preset for all lamps',
+			description: 'Store the current values of every lamp in a preset slot, replacing what was saved there',
+			options: [presetField(self)],
+			callback: (action) => {
+				const slot = parseSlot(action.options.preset)
+				const all = parseLamps(self.config).filter((lamp) => lamp.channels.length > 0)
+				if (!slot || all.length === 0) {
+					self.log('error', 'Lamp: Save preset for all lamps: no preset slot selected or no lamps configured')
+					return
+				}
+				saveLampPresets(self, all, slot)
+				self.log('info', `Saved preset ${slot} for ${all.length} lamps`)
+			},
+		},
+		lamp_preset_recall_all: {
+			name: 'Lamp: Recall preset for all lamps',
+			description: 'Recall a preset slot in every lamp that has something saved in it',
+			options: [presetField(self), durationField],
+			callback: (action) => {
+				const slot = parseSlot(action.options.preset)
+				if (!slot) {
+					self.log('error', 'Lamp: Recall preset for all lamps: no preset slot selected')
+					return
+				}
+				if (recallLampPresets(self, parseLamps(self.config), slot, toNumber(action.options.duration)).length === 0) {
+					self.log('warn', `Lamp: Recall preset for all lamps: preset ${slot} is empty in every lamp`)
 				}
 			},
 		},

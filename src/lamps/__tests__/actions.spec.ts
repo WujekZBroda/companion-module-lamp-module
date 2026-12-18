@@ -24,7 +24,8 @@ const config = {
 
 function makeSelf() {
 	return {
-		config,
+		config: { ...config } as Record<string, unknown>,
+		saveConfig: vi.fn(),
 		data: new Array<number>(512).fill(0),
 		transitions: { run: vi.fn(), stopAll: vi.fn() },
 		log: vi.fn(),
@@ -166,5 +167,40 @@ describe('lamp actions', () => {
 		expect(self.transitions.stopAll).toHaveBeenCalled()
 		expect(self.data[210]).toBe(100)
 		expect(self.doSend).toHaveBeenCalled()
+	})
+
+	it('lamp_preset_save stores the lamp values in the 0.0.x format', async () => {
+		self.data[210] = 128
+		self.data[211] = 64
+		await runAction(self, 'lamp_preset_save', { lamp: 'lamp_0', preset: 2 })
+		expect(self.saveConfig).toHaveBeenCalledTimes(1)
+		expect(JSON.parse(self.config.lamp_0_presets as string)).toEqual({ 2: { 0: 128, 1: 64 } })
+	})
+
+	it('lamp_preset_save_all saves every lamp with one config save and keeps other slots', async () => {
+		self.config.lamp_0_presets = '{"1":{"0":1,"1":2}}'
+		self.data[210] = 200
+		await runAction(self, 'lamp_preset_save_all', { preset: 3 })
+		expect(self.saveConfig).toHaveBeenCalledTimes(1)
+		expect(JSON.parse(self.config.lamp_0_presets as string)).toEqual({ 1: { 0: 1, 1: 2 }, 3: { 0: 200, 1: 0 } })
+		expect(JSON.parse(self.config.lamp_1_presets as string)).toEqual({ 3: { 0: 0 } })
+	})
+
+	it('lamp_preset_recall fades to the saved values', async () => {
+		self.config.lamp_0_presets = '{"4":{"0":10,"1":20}}'
+		await runAction(self, 'lamp_preset_recall', { lamp: 'lamp_0', preset: 4, duration: 300 })
+		expect(self.transitions.run.mock.calls).toEqual([
+			[210, 10, 300],
+			[211, 20, 300],
+		])
+	})
+
+	it('lamp_preset_recall_all recalls lamps that have the slot and warns when none has', async () => {
+		self.config.lamp_0_presets = '{"1":{"0":10}}'
+		await runAction(self, 'lamp_preset_recall_all', { preset: 1, duration: 0 })
+		expect(self.transitions.run.mock.calls).toEqual([[210, 10, 0]])
+
+		await runAction(self, 'lamp_preset_recall_all', { preset: 5, duration: 0 })
+		expect(self.log).toHaveBeenLastCalledWith('warn', expect.stringContaining('empty'))
 	})
 })
