@@ -64,10 +64,27 @@ describe('default DMX addresses', () => {
 	})
 
 	it('uses them as config field defaults, capped at 512', () => {
-		const fields = GetLampConfigFields()
+		const fields = GetLampConfigFields({ lamp_number: 32, lamp_1_channel_count: 3, lamp_31_channel_count: 8 })
 		const dmx = (id: string) => fields.find((f) => f.id === id) as { default: number }
 		expect(dmx('lamp_1_channel_2_dmx').default).toBe(11)
 		expect(dmx('lamp_31_channel_7_dmx').default).toBe(256)
+	})
+})
+
+describe('GetLampConfigFields', () => {
+	it('only has fields for the configured lamps and channels, without visibility expressions', () => {
+		const fields = GetLampConfigFields({ lamp_number: 2, lamp_0_channel_count: 2, lamp_1_channel_count: 0 })
+		const ids = fields.map((f) => f.id)
+		expect(ids).toContain('lamp_0_channel_1_range')
+		expect(ids).not.toContain('lamp_0_channel_2_name')
+		expect(ids).toContain('lamp_1_channel_count')
+		expect(ids.some((id) => id.startsWith('lamp_1_channel_0'))).toBe(false)
+		expect(ids.some((id) => id.startsWith('lamp_2_'))).toBe(false)
+		expect(fields.filter((f) => 'isVisibleExpression' in f)).toEqual([])
+	})
+
+	it('shows only the general lamp fields when nothing is configured', () => {
+		expect(GetLampConfigFields().map((f) => f.id)).toEqual(['lamp_number', 'preset_slots', 'lamp_fields_info'])
 	})
 })
 

@@ -4,14 +4,14 @@ import { MAX_CHANNELS_PER_LAMP, MAX_LAMPS } from './constants.js'
 import { parseChannelUnit, type ChannelUnit } from './units.js'
 
 /** The stored lamp config keys: lamp_number, lamp_N_name, lamp_N_channel_count, lamp_N_channel_C_{name,dmx,default,range}, lamp_N_presets */
+/** Any object holding lamp config keys, such as ModuleConfig */
+export type LampConfigSource = Readonly<Record<string, JsonValue | undefined>>
+
 export type LampConfig = {
 	[key: `lamp_${string}`]: JsonValue
 	lamp_number: number
 	preset_slots: number
 }
-
-/** Any object holding lamp config keys, such as ModuleConfig */
-type LampConfigSource = Readonly<Record<string, JsonValue | undefined>>
 
 export interface LampChannel {
 	/** Option/variable id of the channel: `lamp_N_channel_C` */
@@ -57,9 +57,13 @@ export function getLampCount(config: LampConfigSource): number {
 	return clampInt(config.lamp_number, 0, MAX_LAMPS, 0)
 }
 
+export function getChannelCount(config: LampConfigSource, lampIndex: number): number {
+	return clampInt(config[`lamp_${lampIndex}_channel_count`], 0, MAX_CHANNELS_PER_LAMP, 0)
+}
+
 /** The configured channels of one lamp, in order */
 export function getLampChannels(config: LampConfigSource, lampIndex: number): LampChannel[] {
-	const channelCount = clampInt(config[`lamp_${lampIndex}_channel_count`], 0, MAX_CHANNELS_PER_LAMP, 0)
+	const channelCount = getChannelCount(config, lampIndex)
 	const channels: LampChannel[] = []
 	for (let c = 0; c < channelCount; c++) {
 		const prefix = `lamp_${lampIndex}_channel_${c}`

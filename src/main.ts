@@ -162,6 +162,6 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 
 	// Return config fields for web config
 	getConfigFields(): SomeCompanionConfigField[] {
-		return GetConfigFields()
+		return GetConfigFields(this.config)
 	}
 }
