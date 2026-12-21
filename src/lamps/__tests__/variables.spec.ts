@@ -9,10 +9,10 @@ const config = {
 	lamp_0_channel_count: 3,
 	lamp_0_channel_0_name: 'CCT',
 	lamp_0_channel_0_dmx: 10,
-	lamp_0_channel_0_unit: 'cct_2700_6500',
+	lamp_0_channel_0_range: '2700-6500 K',
 	lamp_0_channel_1_name: 'Dimmer',
 	lamp_0_channel_1_dmx: 11,
-	lamp_0_channel_1_unit: 'percent',
+	lamp_0_channel_1_range: '0-100%',
 	lamp_0_channel_2_dmx: 0, // invalid
 }
 const lamps = parseLamps(config)
@@ -63,7 +63,7 @@ describe('lamp variables', () => {
 	})
 
 	it('rounds narrow ranges to one decimal', () => {
-		const angle = parseChannelUnit({ x_unit: 'angle_15_60' }, 'x')
+		const angle = parseChannelUnit({ x_range: '15-60°' }, 'x')
 		expect(roundUnitValue(angle, 37.4567)).toBe(37.5)
 	})
 })

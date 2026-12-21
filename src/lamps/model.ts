@@ -3,7 +3,7 @@ import { MAX_CHANNEL, MAX_VALUE } from '../constants.js'
 import { MAX_CHANNELS_PER_LAMP, MAX_LAMPS } from './constants.js'
 import { parseChannelUnit, type ChannelUnit } from './units.js'
 
-/** The stored lamp config keys: lamp_number, lamp_N_name, lamp_N_channel_count, lamp_N_channel_C_{name,dmx,default,unit,min,max,suffix}, lamp_N_presets */
+/** The stored lamp config keys: lamp_number, lamp_N_name, lamp_N_channel_count, lamp_N_channel_C_{name,dmx,default,range}, lamp_N_presets */
 export type LampConfig = {
 	[key: `lamp_${string}`]: JsonValue
 	lamp_number: number

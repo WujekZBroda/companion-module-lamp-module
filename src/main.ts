@@ -14,7 +14,7 @@ import { GetFeedbackDefinitions, type FeedbacksSchema } from './feedbacks.js'
 import { getFrameLength } from './lamps/frame.js'
 import { parseLamps, validateLampAddresses } from './lamps/model.js'
 import { applyLampDefaults } from './lamps/defaults.js'
-import { LampUnitState } from './lamps/units.js'
+import { LampUnitState, validateLampRanges } from './lamps/units.js'
 import { LAMP_VALUE_FEEDBACKS } from './lamps/feedbacks.js'
 import { getLampVariableDefinitions, getLampVariableValues, VariableCache } from './lamps/variables.js'
 
@@ -84,6 +84,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 		this.updateLampVariables()
 		this.checkAllFeedbacks()
 		for (const problem of validateLampAddresses(lamps)) this.log('warn', problem)
+		for (const problem of validateLampRanges(this.config, lamps)) this.log('warn', problem)
 
 		this.#frameLength = getFrameLength(this.config.send_channels, lamps)
 		if (this.config.send_channels === 'lamps') {

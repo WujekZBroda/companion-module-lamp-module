@@ -1,11 +1,7 @@
 import type { JsonValue } from '@companion-module/base'
 import { MAX_VALUE } from '../constants.js'
 
-export type ChannelUnitId =
-	'dmx' | 'percent' | 'cct_2700_6500' | 'cct_2700_8000' | 'cct_2800_10000' | 'angle_15_60' | 'custom'
-
 export interface ChannelUnit {
-	readonly id: ChannelUnitId
 	/** Value sent as DMX 0 */
 	readonly min: number
 	/** Value sent as DMX 255 */
@@ -14,47 +10,39 @@ export interface ChannelUnit {
 	readonly suffix: string
 }
 
-export const UNIT_DEFAULT: ChannelUnitId = 'dmx'
+export const DMX_UNIT: ChannelUnit = { min: 0, max: MAX_VALUE, suffix: '' }
 
-const UNITS: Record<Exclude<ChannelUnitId, 'custom'>, ChannelUnit & { label: string }> = {
-	dmx: { id: 'dmx', label: 'DMX (0-255)', min: 0, max: MAX_VALUE, suffix: '' },
-	percent: { id: 'percent', label: 'Percent (0-100%)', min: 0, max: 100, suffix: '%' },
-	cct_2700_6500: { id: 'cct_2700_6500', label: 'Colour temperature 2700-6500 K', min: 2700, max: 6500, suffix: ' K' },
-	cct_2700_8000: { id: 'cct_2700_8000', label: 'Colour temperature 2700-8000 K', min: 2700, max: 8000, suffix: ' K' },
-	cct_2800_10000: {
-		id: 'cct_2800_10000',
-		label: 'Colour temperature 2800-10000 K',
-		min: 2800,
-		max: 10000,
-		suffix: ' K',
-	},
-	angle_15_60: { id: 'angle_15_60', label: 'Angle 15-60°', min: 15, max: 60, suffix: '°' },
+const NUMBER = String.raw`-?\d+(?:[.,]\d+)?`
+/** `<min>-<max> <unit>` or `<min>..<max> <unit>`, eg `2700-6500 K`, `0-100%`, `-10..10 °` */
+const RANGE = new RegExp(String.raw`^(${NUMBER})\s*(?:\.\.|-|–|—)\s*(${NUMBER})\s*(.*)$`)
+
+function toNumber(text: string): number {
+	return Number(text.replace(',', '.'))
 }
 
-export const UNIT_CHOICES: { id: ChannelUnitId; label: string }[] = [
-	...Object.values(UNITS).map((unit) => ({ id: unit.id, label: unit.label })),
-	{ id: 'custom', label: 'Custom range' },
-]
+/** Symbols written right after the number; any other unit gets a space, eg `50%` but `4000 K` */
+function formatSuffix(unit: string): string {
+	return !unit || /^[%°]/.test(unit) ? unit : ` ${unit}`
+}
 
 /**
- * The unit of a lamp channel, from its config keys (`<prefix>_unit`, and for custom `<prefix>_min`, `_max`, `_suffix`).
- * A missing or unknown unit, or a custom range with min == max, falls back to DMX.
+ * Parse the range field of a lamp channel. Empty means DMX (0-255).
+ * Returns null for text that is not a range, or a range with min == max.
  */
+export function parseRange(text: unknown): ChannelUnit | null {
+	const value = typeof text === 'string' ? text.trim() : typeof text === 'number' ? String(text) : ''
+	if (!value) return DMX_UNIT
+	const match = RANGE.exec(value)
+	if (!match) return null
+	const min = toNumber(match[1])
+	const max = toNumber(match[2])
+	if (!Number.isFinite(min) || !Number.isFinite(max) || min === max) return null
+	return { min, max, suffix: formatSuffix(match[3].trim()) }
+}
+
+/** The unit of a lamp channel, from its `<prefix>_range` config key. An invalid range falls back to DMX */
 export function parseChannelUnit(config: Readonly<Record<string, JsonValue | undefined>>, prefix: string): ChannelUnit {
-	const id = config[`${prefix}_unit`]
-	if (id === 'custom') {
-		const min = Number(config[`${prefix}_min`])
-		const max = Number(config[`${prefix}_max`])
-		const suffix = config[`${prefix}_suffix`]
-		if (Number.isFinite(min) && Number.isFinite(max) && min !== max) {
-			return { id: 'custom', min, max, suffix: typeof suffix === 'string' && suffix ? ` ${suffix.trim()}` : '' }
-		}
-	} else if (typeof id === 'string' && id in UNITS) {
-		const { label: _label, ...unit } = UNITS[id as keyof typeof UNITS]
-		return unit
-	}
-	const { label: _label, ...dmx } = UNITS.dmx
-	return dmx
+	return parseRange(config[`${prefix}_range`]) ?? DMX_UNIT
 }
 
 /** Clamp a value to the range of the unit (min may be above max for a reversed custom range) */
@@ -105,4 +93,23 @@ export class LampUnitState {
 	clear(): void {
 		this.#values.clear()
 	}
+}
+
+/** Warnings for range fields of configured channels that are not a valid range (those channels use DMX) */
+export function validateLampRanges(
+	config: Readonly<Record<string, JsonValue | undefined>>,
+	lamps: readonly { name: string; channels: readonly { id: string; name: string }[] }[],
+): string[] {
+	const problems: string[] = []
+	for (const lamp of lamps) {
+		for (const channel of lamp.channels) {
+			const text = config[`${channel.id}_range`]
+			if (parseRange(text) === null) {
+				problems.push(
+					`${lamp.name} / ${channel.name}: range ${JSON.stringify(text)} is not valid (eg 2700-6500 K), using DMX 0-255`,
+				)
+			}
+		}
+	}
+	return problems
 }

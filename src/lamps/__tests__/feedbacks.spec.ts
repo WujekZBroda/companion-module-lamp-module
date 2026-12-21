@@ -8,7 +8,7 @@ const config = {
 	lamp_0_name: 'Key',
 	lamp_0_channel_count: 2,
 	lamp_0_channel_0_dmx: 211,
-	lamp_0_channel_0_unit: 'cct_2700_6500',
+	lamp_0_channel_0_range: '2700-6500 K',
 	lamp_0_channel_1_dmx: 212,
 }
 
