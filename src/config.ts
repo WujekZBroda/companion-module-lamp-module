@@ -12,7 +12,8 @@ export type ModuleConfig = {
 	send_channels?: SendChannelsMode
 } & LampConfig
 
-export function GetConfigFields(): SomeCompanionConfigField[] {
+/** Config fields; lamp fields depend on the current config (see GetLampConfigFields) */
+export function GetConfigFields(config?: Partial<ModuleConfig>): SomeCompanionConfigField[] {
 	return [
 		{
 			type: 'static-text',
@@ -73,6 +74,6 @@ export function GetConfigFields(): SomeCompanionConfigField[] {
 			max: Number.MAX_SAFE_INTEGER,
 			step: 1,
 		},
-		...GetLampConfigFields(),
+		...GetLampConfigFields(config),
 	]
 }

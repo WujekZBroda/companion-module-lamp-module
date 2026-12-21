@@ -11,7 +11,7 @@ For developers and reviewers. User documentation is in [companion/HELP.md](compa
 | Path                     | Role                                                                                                                |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | `src/lamps/model.ts`     | `parseLamps`, `getLampChannels`, `validateLampAddresses`: typed view of the flat lamp config keys                   |
-| `src/lamps/config.ts`    | Lamp config fields (pre-created for 32 lamps x 8 channels, shown with `isVisibleExpression`)                        |
+| `src/lamps/config.ts`    | Lamp config fields, built from the current config: only configured lamps and channels, no visibility expressions    |
 | `src/lamps/actions.ts`   | Lamp actions; definitions are rebuilt on every config update, because lamp and channel choices come from the config |
 | `src/lamps/defaults.ts`  | `applyLampDefaults`: writes channel defaults into the DMX buffer                                                    |
 | `src/lamps/frame.ts`     | Frame length for the "Channels to send" option                                                                      |
@@ -33,6 +33,10 @@ Build with `yarn package` and import `lamp-module-<version>.tgz` in Companion 5.
 - The manifest `legacyIds` does not contain upstream's `artnet`, so Generic Art-Net connections are never migrated into this module.
 
 ## Changes compared to generic-artnet v3.0.0
+
+### 0.2.1
+
+- Config form: `getConfigFields()` builds lamp fields from `this.config`, only for the configured lamps and channels, with no `isVisibleExpression` (for example 10 lamps x 3 channels: 159 fields instead of 1160). Companion 5.0 requests the fields again after a config save (`watchEdit` subscription), so new lamps and channels appear after saving. The form keeps config keys that have no field, so presets and settings of removed lamps and channels are kept. The hidden `lamp_N_presets` field is no longer needed.
 
 ### 0.2.0
 

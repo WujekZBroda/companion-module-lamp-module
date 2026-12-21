@@ -13,7 +13,7 @@ The Receiver IP can be either:
 
 A lamp is a fixture made of several DMX channels, for example dimmer and colour temperature. Lamps are set up in the connection settings:
 
-- **Number of lamps**: up to 32. Fields of lamps above this number are hidden, their settings are kept.
+- **Number of lamps**: up to 32. After changing the number of lamps or channels, click **Save**: the fields of new lamps and channels appear then. When you lower a number, the settings of the removed lamps and channels are kept, and come back if you raise it again.
 - **Preset slots per lamp**: how many presets each lamp can store (1-8).
 - For each lamp: **Name** and **Number of channels** (up to 8).
 - For each channel: **Name**, **DMX address** (1-512), **Default value** (0-255) and **Range**.
