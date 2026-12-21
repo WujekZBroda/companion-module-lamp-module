@@ -24,7 +24,7 @@ For developers and reviewers. User documentation is in [companion/HELP.md](compa
 
 ## Manual test in Companion
 
-Build with `yarn package` and import `lamp-module-0.1.0.tgz` in Companion 5.0+ (Modules → Import module package), or point the Companion developer modules folder at the repository after `yarn build`. A GitHub release attaches the package automatically (`.github/workflows/release.yaml`). Check: first frame holds the lamp defaults (no blink at start), unit actions and offsets, presets survive a restart, variables follow fades, and a 0.0.x config export upgrades without errors in the log.
+Build with `yarn package` and import `lamp-module-<version>.tgz` in Companion 5.0+ (Modules → Import module package), or point the Companion developer modules folder at the repository after `yarn build`. A GitHub release attaches the package automatically (`.github/workflows/release.yaml`). Check: first frame holds the lamp defaults (no blink at start), unit actions and offsets, presets survive a restart, variables follow fades, and a 0.0.x config export upgrades without errors in the log.
 
 ## Rules
 
@@ -33,6 +33,10 @@ Build with `yarn package` and import `lamp-module-0.1.0.tgz` in Companion 5.0+ (
 - The manifest `legacyIds` does not contain upstream's `artnet`, so Generic Art-Net connections are never migrated into this module.
 
 ## Changes compared to generic-artnet v3.0.0
+
+### 0.1.1
+
+- Manifest `products` changed to "Art-Net Lamp module", so the module is listed as "Generic: Art-Net Lamp module". Id unchanged, no upgrade script.
 
 ### 0.1.0
 
