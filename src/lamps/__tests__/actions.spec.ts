@@ -15,8 +15,8 @@ const config = {
 	lamp_0_channel_0_dmx: 211,
 	lamp_0_channel_0_default: 100,
 	lamp_0_channel_1_dmx: 212,
-	lamp_0_channel_1_unit: 'percent',
-	lamp_0_channel_0_unit: 'cct_2700_6500',
+	lamp_0_channel_1_range: '0-100%',
+	lamp_0_channel_0_range: '2700-6500 K',
 	lamp_1_name: 'Fill',
 	lamp_1_channel_count: 1,
 	lamp_1_channel_0_dmx: 0, // invalid

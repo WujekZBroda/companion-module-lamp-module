@@ -18,21 +18,30 @@ For developers and reviewers. User documentation is in [companion/HELP.md](compa
 | `src/lamps/presets.ts`   | Preset store (`parseLampPresets`, `snapshotLamp`, `getSnapshotChanges`)                                             |
 | `src/lamps/feedbacks.ts` | Lamp feedbacks (rebuilt on every config update, like the actions)                                                   |
 | `src/lamps/variables.ts` | Lamp variable definitions and values; `VariableCache` sends only changed values                                     |
-| `src/lamps/units.ts`     | Channel units (`parseChannelUnit`, linear `unitToDmx`/`dmxToUnit`) and `LampUnitState`                              |
+| `src/lamps/units.ts`     | Channel range field (`parseRange`), linear `unitToDmx`/`dmxToUnit`, `LampUnitState`                                 |
 | `src/lamps/upgrades.ts`  | Lamp upgrade scripts                                                                                                |
 | `src/lamps/constants.ts` | Lamp limits                                                                                                         |
 
 ## Manual test in Companion
 
-Build with `yarn package` and import `lamp-module-0.1.0.tgz` in Companion 5.0+ (Modules → Import module package), or point the Companion developer modules folder at the repository after `yarn build`. A GitHub release attaches the package automatically (`.github/workflows/release.yaml`). Check: first frame holds the lamp defaults (no blink at start), unit actions and offsets, presets survive a restart, variables follow fades, and a 0.0.x config export upgrades without errors in the log.
+Build with `yarn package` and import `lamp-module-<version>.tgz` in Companion 5.0+ (Modules → Import module package), or point the Companion developer modules folder at the repository after `yarn build`. A GitHub release attaches the package automatically (`.github/workflows/release.yaml`). Check: first frame holds the lamp defaults (no blink at start), unit actions and offsets, presets survive a restart, variables follow fades, and a 0.0.x config export upgrades without errors in the log.
 
 ## Rules
 
-- Config keys (`lamp_number`, `preset_slots`, `lamp_N_name`, `lamp_N_channel_count`, `lamp_N_channel_C_{name,dmx,default,unit,min,max,suffix}`, `lamp_N_presets`) are stored in existing connections: do not rename them.
+- Config keys (`lamp_number`, `preset_slots`, `lamp_N_name`, `lamp_N_channel_count`, `lamp_N_channel_C_{name,dmx,default,range}`, `lamp_N_presets`) are stored in existing connections: do not rename them.
 - `UpgradeScripts` in `src/upgrades.ts` is append-only. Index 0 is the upgrade script of lamp-module 0.0.x, which existing connections have already run; upstream scripts follow. Any change to action, feedback or config ids or options needs a new script at the end.
 - The manifest `legacyIds` does not contain upstream's `artnet`, so Generic Art-Net connections are never migrated into this module.
 
 ## Changes compared to generic-artnet v3.0.0
+
+### 0.2.0
+
+- Config form: 4 fields per channel instead of 7 (about 1160 fields instead of 1928), visibility expressions with at most two conditions. The form was slow in Companion because every change re-evaluates all visibility expressions.
+- Channel units: the `unit` dropdown with fixed ranges and the custom `_min`, `_max`, `_suffix` fields are replaced by one text field `lamp_N_channel_C_range` (`2700-6500 K`, `0-100%`, `-10..10 °`; empty = DMX). Invalid ranges fall back to DMX and are logged on config update. 0.1.x unit keys are not migrated (0.1.x was only used on test instances); 0.0.x configs had no units.
+
+### 0.1.1
+
+- Manifest `products` changed to "Art-Net Lamp module", so the module is listed as "Generic: Art-Net Lamp module". Id unchanged, no upgrade script.
 
 ### 0.1.0
 

@@ -23,6 +23,6 @@
 		"entrypoint": "../dist/main.js"
 	},
 	"manufacturer": "Generic",
-	"products": ["Art-Net lamps"],
+	"products": ["Art-Net Lamp module"],
 	"keywords": ["Protocol", "Lighting", "Generic"]
 }

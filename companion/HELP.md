@@ -16,9 +16,9 @@ A lamp is a fixture made of several DMX channels, for example dimmer and colour 
 - **Number of lamps**: up to 32. Fields of lamps above this number are hidden, their settings are kept.
 - **Preset slots per lamp**: how many presets each lamp can store (1-8).
 - For each lamp: **Name** and **Number of channels** (up to 8).
-- For each channel: **Name**, **DMX address** (1-512), **Default value** (0-255) and **Unit**.
+- For each channel: **Name**, **DMX address** (1-512), **Default value** (0-255) and **Range**.
 
-The unit lets buttons work in the units of the fixture instead of DMX values: _Percent (0-100%)_, colour temperature (_2700-6500 K_, _2700-8000 K_, _2800-10000 K_), _Angle 15-60°_, or _Custom range_, where you enter the value at DMX 0, the value at DMX 255 and the unit name. Values in between are spread evenly over 0-255. The default unit is DMX, so existing buttons behave as before.
+The range lets buttons work in the units of the fixture instead of DMX values. Enter the value at DMX 0, the value at DMX 255 and the unit, for example `2700-6500 K` for colour temperature, `0-100%` for a dimmer or `15-60°` for a zoom. Values in between are spread evenly over 0-255. A range can run backwards (`6500-2700 K`); for negative values use `..` (`-10..10 °`). Leave it empty for plain DMX 0-255, which is the default. A range that cannot be read is reported as a warning in the connection log, and that channel uses DMX.
 
 When the connection starts, every lamp channel is set to its default value straight away, so the lamps do not blink off at start-up. Saving the settings later keeps the current values; new defaults are used at the next start.
 

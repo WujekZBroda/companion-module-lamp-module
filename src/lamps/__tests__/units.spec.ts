@@ -1,32 +1,49 @@
 import { describe, expect, it } from 'vitest'
-import { LampUnitState, dmxToUnit, parseChannelUnit, unitToDmx } from '../units.js'
+import {
+	DMX_UNIT,
+	LampUnitState,
+	dmxToUnit,
+	parseChannelUnit,
+	parseRange,
+	unitToDmx,
+	validateLampRanges,
+} from '../units.js'
 
-describe('parseChannelUnit', () => {
-	it('defaults to DMX', () => {
-		expect(parseChannelUnit({}, 'lamp_0_channel_0')).toEqual({ id: 'dmx', min: 0, max: 255, suffix: '' })
-		expect(parseChannelUnit({ lamp_0_channel_0_unit: 'nonsense' }, 'lamp_0_channel_0').id).toBe('dmx')
+describe('parseRange', () => {
+	it('treats an empty range as DMX', () => {
+		expect(parseRange('')).toEqual({ min: 0, max: 255, suffix: '' })
+		expect(parseRange(undefined)).toEqual(DMX_UNIT)
+		expect(parseChannelUnit({}, 'lamp_0_channel_0')).toEqual(DMX_UNIT)
 	})
 
-	it('reads preset ranges and custom ranges', () => {
-		expect(parseChannelUnit({ x_unit: 'cct_2800_10000' }, 'x')).toEqual({
-			id: 'cct_2800_10000',
-			min: 2800,
-			max: 10000,
-			suffix: ' K',
-		})
-		expect(parseChannelUnit({ x_unit: 'custom', x_min: 10, x_max: 2, x_suffix: 'm' }, 'x')).toEqual({
-			id: 'custom',
-			min: 10,
-			max: 2,
-			suffix: ' m',
-		})
-		expect(parseChannelUnit({ x_unit: 'custom', x_min: 5, x_max: 5 }, 'x').id).toBe('dmx')
+	it('reads min, max and unit', () => {
+		expect(parseRange('2700-6500 K')).toEqual({ min: 2700, max: 6500, suffix: ' K' })
+		expect(parseRange(' 0 - 100% ')).toEqual({ min: 0, max: 100, suffix: '%' })
+		expect(parseRange('15-60°')).toEqual({ min: 15, max: 60, suffix: '°' })
+		expect(parseRange('6500-2700 K')).toEqual({ min: 6500, max: 2700, suffix: ' K' })
+		expect(parseRange('-10..10 m')).toEqual({ min: -10, max: 10, suffix: ' m' })
+		expect(parseRange('0,5-2,5')).toEqual({ min: 0.5, max: 2.5, suffix: '' })
+	})
+
+	it('rejects text that is not a range', () => {
+		expect(parseRange('K')).toBeNull()
+		expect(parseRange('2700')).toBeNull()
+		expect(parseRange('5-5 K')).toBeNull()
+		expect(parseChannelUnit({ x_range: 'nonsense' }, 'x')).toEqual(DMX_UNIT)
+	})
+
+	it('warns about invalid ranges of configured channels', () => {
+		const lamps = [{ name: 'Key', channels: [{ id: 'x', name: 'CCT' }] }]
+		expect(validateLampRanges({ x_range: '2700 K' }, lamps)).toEqual([
+			'Key / CCT: range "2700 K" is not valid (eg 2700-6500 K), using DMX 0-255',
+		])
+		expect(validateLampRanges({ x_range: '2700-6500 K' }, lamps)).toEqual([])
 	})
 })
 
 describe('conversions', () => {
-	const cct = parseChannelUnit({ x_unit: 'cct_2700_6500' }, 'x')
-	const reversed = parseChannelUnit({ x_unit: 'custom', x_min: 60, x_max: 15 }, 'x')
+	const cct = parseChannelUnit({ x_range: '2700-6500 K' }, 'x')
+	const reversed = parseChannelUnit({ x_range: '60-15°' }, 'x')
 
 	it('maps the range linearly onto 0-255 and back', () => {
 		expect(unitToDmx(cct, 2700)).toBe(0)
@@ -43,7 +60,7 @@ describe('conversions', () => {
 })
 
 describe('LampUnitState', () => {
-	const percent = parseChannelUnit({ x_unit: 'percent' }, 'x')
+	const percent = parseChannelUnit({ x_range: '0-100%' }, 'x')
 
 	it('keeps the exact value until the channel is changed elsewhere', () => {
 		const state = new LampUnitState()
