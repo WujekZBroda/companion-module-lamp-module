@@ -1,21 +1,21 @@
 {
 	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
 	"type": "connection",
-	"id": "generic-artnet",
-	"name": "generic-artnet",
-	"shortname": "artnet",
-	"description": "Artnet module for Companion",
+	"id": "lamp-module",
+	"name": "lamp-module",
+	"shortname": "lamp",
+	"description": "Lamp control over Art-Net for Companion (based on generic-artnet)",
 	"version": "0.0.0",
 	"license": "MIT",
-	"repository": "git+https://github.com/bitfocus/companion-module-generic-artnet.git",
-	"bugs": "https://github.com/bitfocus/companion-module-generic-artnet/issues",
+	"repository": "git+https://github.com/WujekZBroda/companion-module-lamp-module.git",
+	"bugs": "https://github.com/WujekZBroda/companion-module-lamp-module/issues",
 	"maintainers": [
 		{
-			"name": "Håkon Nessjøen",
-			"email": "haakon@bitfocus.io"
+			"name": "Piotr",
+			"github": "WujekZBroda"
 		}
 	],
-	"legacyIds": ["artnet"],
+	"legacyIds": ["companion-module-lamp-module"],
 	"runtime": {
 		"type": "node26",
 		"api": "nodejs-ipc",
@@ -23,6 +23,6 @@
 		"entrypoint": "../dist/main.js"
 	},
 	"manufacturer": "Generic",
-	"products": ["Art-Net"],
+	"products": ["Art-Net lamps"],
 	"keywords": ["Protocol", "Lighting", "Generic"]
 }

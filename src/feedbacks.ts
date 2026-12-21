@@ -2,13 +2,14 @@ import type { CompanionFeedbackDefinitions } from '@companion-module/base'
 import type ModuleInstance from './main.js'
 import { MAX_CHANNEL } from './constants.js'
 import { toDmxValue } from './artnet.js'
+import { GetLampFeedbackDefinitions, type LampFeedbacksSchema } from './lamps/feedbacks.js'
 
 export type FeedbacksSchema = {
 	channel_value: {
 		type: 'value'
 		options: { channel: number }
 	}
-}
+} & LampFeedbacksSchema
 
 export function GetFeedbackDefinitions(self: ModuleInstance): CompanionFeedbackDefinitions<FeedbacksSchema> {
 	return {
@@ -35,5 +36,6 @@ export function GetFeedbackDefinitions(self: ModuleInstance): CompanionFeedbackD
 				return value === undefined ? null : toDmxValue(value)
 			},
 		},
+		...GetLampFeedbackDefinitions(self),
 	}
 }
