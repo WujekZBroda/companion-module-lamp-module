@@ -67,6 +67,13 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 			this.checkFeedbacks('channel_value', ...LAMP_VALUE_FEEDBACKS)
 			this.updateLampVariables()
 		})
+		// Values set in a channel unit are only valid until something else is sent to that channel
+		this.lampUnits.clear()
+		const run = this.transitions.run.bind(this.transitions)
+		this.transitions.run = (channel, to, duration) => {
+			this.lampUnits.onRun(channel, to)
+			run(channel, to, duration)
+		}
 
 		// Close current client
 		if (this.#client !== undefined) {

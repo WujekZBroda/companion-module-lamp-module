@@ -34,6 +34,10 @@ Build with `yarn package` and import `lamp-module-<version>.tgz` in Companion 5.
 
 ## Changes compared to generic-artnet v3.0.0
 
+### 0.2.2
+
+- Fix: after All off (or Off, a preset, a DMX action) brought a channel back to the value it had before a unit action, `LampUnitState` still treated the unit value as current, so `_value`, `_display`, `lamp_channel_value` and unit offsets used the old value. `main.ts` now wraps `transitions.run` so every value sent to a channel calls `lampUnits.onRun()`, which drops a stored unit value unless it is the target of that same unit action. Repeated unit offsets before the first tick stay exact. Apply defaults clears the unit values and updates variables and feedbacks.
+
 ### 0.2.1
 
 - Config form: `getConfigFields()` builds lamp fields from `this.config`, only for the configured lamps and channels, with no `isVisibleExpression` (for example 10 lamps x 3 channels: 159 fields instead of 1160). Companion 5.0 requests the fields again after a config save (`watchEdit` subscription), so new lamps and channels appear after saving. The form keeps config keys that have no field, so presets and settings of removed lamps and channels are kept. The hidden `lamp_N_presets` field is no longer needed.

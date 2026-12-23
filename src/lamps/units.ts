@@ -65,8 +65,8 @@ export function dmxToUnit(unit: ChannelUnit, dmx: number): number {
 
 /**
  * Values of lamp channels in their unit, so that repeated offsets in a unit (eg +1%) do not drift from rounding.
- * A stored value is only used while the DMX buffer still holds what it converts to; when something else changed the
- * channel (another action, a preset), the value is read back from the buffer.
+ * A stored value is only used while the DMX buffer still holds what it converts to, and is dropped as soon as anything
+ * else is sent to the channel (another action, a preset); then the value is read back from the buffer.
  */
 export class LampUnitState {
 	readonly #values = new Map<number, { value: number; target: number; before: number }>()
@@ -88,6 +88,16 @@ export class LampUnitState {
 		const target = unitToDmx(unit, clamped)
 		this.#values.set(dmxIndex, { value: clamped, target, before: data[dmxIndex] ?? 0 })
 		return target
+	}
+
+	/**
+	 * Called for every value sent to a channel (see main.ts). A stored value stays valid only for the fade it started:
+	 * any other value sent to the channel (all off, a preset, a DMX action) drops it, also when that value equals the
+	 * value the channel had before.
+	 */
+	onRun(dmxIndex: number, to: number): void {
+		const stored = this.#values.get(dmxIndex)
+		if (stored && stored.target !== to) this.#values.delete(dmxIndex)
 	}
 
 	clear(): void {

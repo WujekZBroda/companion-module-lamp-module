@@ -79,4 +79,18 @@ describe('LampUnitState', () => {
 		state.set(percent, 0, 1, data)
 		expect(state.get(percent, 0, data)).toBe(1)
 	})
+
+	it('drops the value when anything else is sent to the channel', () => {
+		const state = new LampUnitState()
+		const data = new Array<number>(512).fill(0)
+		const target = state.set(percent, 0, 50, data)
+		state.onRun(0, target)
+		data[0] = target
+		expect(state.get(percent, 0, data)).toBe(50)
+
+		// Back to the value before (eg all off): no longer counts as "fade not started yet"
+		state.onRun(0, 0)
+		data[0] = 0
+		expect(state.get(percent, 0, data)).toBe(0)
+	})
 })
