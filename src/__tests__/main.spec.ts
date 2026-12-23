@@ -33,6 +33,8 @@ vi.mock('@companion-module/base', async (importOriginal) => {
 })
 
 const { default: ModuleInstance } = await import('../main.js')
+const { GetLampActionDefinitions } = await import('../lamps/actions.js')
+const { parseLamps } = await import('../lamps/model.js')
 
 describe('ModuleInstance start-up', () => {
 	let instance: InstanceType<typeof ModuleInstance> | undefined
@@ -75,5 +77,47 @@ describe('ModuleInstance start-up', () => {
 		instance.doSend()
 
 		expect(sent.at(-1)?.[210]).toBe(10)
+	})
+
+	async function runLampAction(actionId: string, options: Record<string, unknown>): Promise<void> {
+		const actions = GetLampActionDefinitions(instance!) as unknown as Record<
+			string,
+			{ callback: (action: { options: Record<string, unknown> }, context: unknown) => unknown }
+		>
+		await actions[actionId].callback({ options }, {})
+	}
+
+	const dimmer = { lamp: 'lamp_0', lamp_0_channel: 'lamp_0_channel_0' }
+	const tick = async (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 100))
+
+	it('forgets a unit value when another action changes the channel', async () => {
+		instance = new ModuleInstance({})
+		await instance.init({ ...config, lamp_0_channel_0_default: 0, lamp_0_channel_0_range: '0-100%' })
+		const unit = parseLamps(instance.config)[0].channels[0].unit
+
+		await runLampAction('lamp_set', { ...dimmer, unit: 'channel', value: 50, duration: 0 })
+		await tick()
+		expect(instance.lampUnits.get(unit, 210, instance.data)).toBe(50)
+
+		// All off brings the channel back to the value it had before 50% was set
+		await runLampAction('lamp_all_off', { duration: 0 })
+		await tick()
+		expect(instance.data[210]).toBe(0)
+		expect(instance.lampUnits.get(unit, 210, instance.data)).toBe(0)
+
+		await runLampAction('lamp_offset', { ...dimmer, unit: 'channel', value: 5, duration: 0 })
+		await tick()
+		expect(instance.lampUnits.get(unit, 210, instance.data)).toBe(5)
+	})
+
+	it('keeps repeated unit offsets exact before the first tick', async () => {
+		instance = new ModuleInstance({})
+		await instance.init({ ...config, lamp_0_channel_0_default: 0, lamp_0_channel_0_range: '0-100%' })
+		const unit = parseLamps(instance.config)[0].channels[0].unit
+
+		await runLampAction('lamp_offset', { ...dimmer, unit: 'channel', value: 1, duration: 0 })
+		await runLampAction('lamp_offset', { ...dimmer, unit: 'channel', value: 1, duration: 0 })
+		await tick()
+		expect(instance.lampUnits.get(unit, 210, instance.data)).toBe(2)
 	})
 })

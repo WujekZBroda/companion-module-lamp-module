@@ -318,8 +318,11 @@ export function GetLampActionDefinitions(self: ModuleInstance): CompanionActionD
 			options: [],
 			callback: () => {
 				self.transitions.stopAll()
+				self.lampUnits.clear()
 				applyLampDefaults(self.data, parseLamps(self.config))
 				self.doSend()
+				self.updateLampVariables()
+				self.checkAllFeedbacks()
 			},
 		},
 	}

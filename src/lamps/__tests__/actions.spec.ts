@@ -30,6 +30,8 @@ function makeSelf() {
 		transitions: { run: vi.fn(), stopAll: vi.fn() },
 		log: vi.fn(),
 		doSend: vi.fn(),
+		updateLampVariables: vi.fn(),
+		checkAllFeedbacks: vi.fn(),
 		lampUnits: new LampUnitState(),
 	}
 }
@@ -167,6 +169,7 @@ describe('lamp actions', () => {
 		expect(self.transitions.stopAll).toHaveBeenCalled()
 		expect(self.data[210]).toBe(100)
 		expect(self.doSend).toHaveBeenCalled()
+		expect(self.updateLampVariables).toHaveBeenCalled()
 	})
 
 	it('lamp_preset_save stores the lamp values in the 0.0.x format', async () => {
